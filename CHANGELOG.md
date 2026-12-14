@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.6 - 2026-12-15
+
+- feat(proto): WAProto reconciled with the latest upstream schema (WhatsApp Web 2.3000.1058448691) while keeping every existing message, field, field number and enum value.
+- The runtime schema is now 665 messages / 233 enums and the bundle stays self-contained (no new dependency).
+- Verified: the old schema is a strict subset, all 268 lib references resolve, 52 used message types roundtrip, 51/51 tests pass.
+
 ## 0.6.5 - 2026-12-15
 
 One release for the last Baileys 7.2 parity wave.
