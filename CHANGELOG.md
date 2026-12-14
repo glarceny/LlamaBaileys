@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.10 - 2026-12-15
+
+- fix(store): `loadMessages(jid, count, { after })` returned nothing because the branch was never implemented; it now returns the messages that follow the cursor.
+- test: cursor checks for `before`, `after` and an unknown cursor.
+
 ## 0.6.9 - 2026-12-15
 
 - fix(security): `useSingleFileAuthState` writes its session file with mode `0600` and repairs existing files on read, like the multi-file store.
