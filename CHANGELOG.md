@@ -9,6 +9,9 @@
 - fix: set `decrypt-fail="hide"` for every addon WA Web hides (secret-encrypted edits, event responses, poll votes, encrypted reactions).
 - chore: remember the secret of every sent message and forget it on revoke.
 - chore: brand the project as LlamaBaileys in the README (attribution unchanged).
+- feat: `KeyedMutex.exclusive()` and the Baileys 7.2 keyed-mutex semantics.
+- feat: `getInteractiveResponse()` helper for buttons, list, template and native flow replies.
+- feat: `recentMessageCache: { maxMessages, ttlMs }` option; the default is now 256 messages without a time limit, so late retries still find their message.
 
 ## 0.5.6 - 2026-11-14
 
