@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.9 - 2026-12-15
+
+- fix(security): `useSingleFileAuthState` writes its session file with mode `0600` and repairs existing files on read, like the multi-file store.
+
 ## 0.6.8 - 2026-12-15
 
 - fix(recv): `recoverPHashMismatch` passed a string to `keys.set`, which threw `TypeError: Cannot use 'in' operator to search for 'pre-key'` in the auth layer and broke the phash-mismatch recovery path. It now passes `{ 'sender-key-memory': { [remoteJid]: null } }`.
