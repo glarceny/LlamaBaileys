@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.5 - 2026-12-15
+
+One release for the last Baileys 7.2 parity wave.
+
+- feat(auth): `transactWith`, `list`/`listIds` on every auth store, and `migrateAuthState`.
+- fix(app-state): a record that decrypts but does not decode is skipped, and `server_sync` is acked immediately with every listed collection resynced.
+- feat(status): `statusKind`, status-scoped Signal sessions, `supportsStatusSessions`, status expiry/retry and `class="status"` receipts.
+- perf(auth): one process-wide `AsyncLocalStorage` shared by all key stores.
+- feat(stickers): send stickers with sound (Ogg Opus or MP4/M4A, max 1 MB / 30 s).
+- fix(calls): keep `callerPn`, `groupJid`, `isGroup` and `isVideo` on later call events.
+- feat(interactive): legacy buttons and lists are sent like a Meta-hosted business so Android renders them.
+- feat(connection): `defaultReconnectPolicy` for sockets created with `autoConnect: false`.
+- feat(business): catalog and collections via MEX, product create/update/delete via GraphQL.
+- feat(channels): channel edit/delete mutations.
+- docs: every ported feature is documented under docs/.
+
 ## 0.6.4 - 2026-12-15
 
 - fix(retry): the retry budget is charged once per accepted message id (batched receipts included) and survives a reconnect through `msgRetryCounterCache`.
