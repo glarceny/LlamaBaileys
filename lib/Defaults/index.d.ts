@@ -77,6 +77,7 @@ export namespace DEFAULT_CONNECTION_CONFIG {
     export let generateHighQualityLinkPreview: boolean;
     export let enableAutoSessionRecreation: boolean;
     export let enableRecentMessageCache: boolean;
+    export let autoImportGroupHistory: boolean;
     export let options: {};
     export namespace appStateMacVerification {
         let patch: boolean;
@@ -159,6 +160,9 @@ export const MEDIA_HKDF_KEY_MAPPING: {
     location: string;
     contact: string;
     'voip-token': string;
+};
+export const MEDIA_HKDF_INFO_OVERRIDES: {
+    'group-history': string;
 };
 export const MEDIA_KEYS: string[];
 /** 120s timeout for history sync stall detection, same as WA Web's handleChunkProgress / restartPausedTimer (g = 120) */
