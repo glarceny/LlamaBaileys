@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.11 - 2026-12-15
+
+- fix(security): the SQLite auth database, its `-wal` and `-shm` files are chmodded to `0600`, and an existing auth folder is repaired to `0700`.
+- fix(store): `writeToFile` writes a temp file and renames it, so a crash cannot leave a corrupt store.
+- fix(mex): a malformed GraphQL response throws a clear `HttpError` instead of a raw `SyntaxError`.
+
 ## 0.6.10 - 2026-12-15
 
 - fix(store): `loadMessages(jid, count, { after })` returned nothing because the branch was never implemented; it now returns the messages that follow the cursor.
