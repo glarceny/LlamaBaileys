@@ -17,6 +17,7 @@
 - fix: stream errors map like WhatsApp Web (`connectionLost` 408 instead of `badSession` 500 when no code is sent; `516`/`<conflict>` map to `loggedOut`).
 - fix: `requestPairingCode()` waits for the `companion_hello` RPC and restores credentials when WhatsApp refuses.
 - fix: the offline catch-up keeps requesting batches until the offline end marker.
+- feat: MP4 video duration and display size are read from the file when the caller does not pass `seconds`, `width` or `height` (bounded box parser, rotation-aware).
 
 ## 0.5.6 - 2026-11-14
 

@@ -27,3 +27,4 @@ export * from "./message-addon.js";
 export * from "./message-secret-store.js";
 export * from "./interactive-response.js";
 export * from "./group-status.js";
+export * from "./mp4-boxes.js";
