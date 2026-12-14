@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.2 - 2026-12-14
+
+- fix(security): auth session files are created with mode `0600` and existing files are repaired on read.
+- fix(store): a corrupt store file is quarantined instead of crashing startup, and `maxMessagesPerChat` bounds the in-memory store.
+- fix(recv): notification handlers ignore nodes without attrs.
+- fix(process-message): malformed `messageStubParameters` no longer throw.
+- feat(pkg): `exports` map (deep `lib/` imports keep working) and an `npm test` suite.
+
 ## 0.6.1 - 2026-12-14
 
 - chore(core): upgrade the Rust/WASM core from `whatsapp-rust-bridge` 0.5.5 to `baileys-core` 0.6.1 (Signal encryption/decryption faster, lighter app-state reads).

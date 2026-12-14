@@ -1,12 +1,22 @@
 {
    "name": "llamabaileys",
-   "version": "0.6.1",
+   "version": "0.6.2",
    "description": "LlamaBaileys: a lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, extended message type support, and the Baileys 7.2 message add-on pipeline.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
+   "exports": {
+      ".": {
+         "types": "./lib/index.d.ts",
+         "default": "./lib/index.js"
+      },
+      "./lib/*": "./lib/*",
+      "./WAProto/*": "./WAProto/*",
+      "./package.json": "./package.json"
+   },
    "type": "module",
    "scripts": {
-      "preinstall": "node ./engine-requirements.js"
+      "preinstall": "node ./engine-requirements.js",
+      "test": "node --test test/*.test.mjs"
    },
    "engines": {
       "node": ">=20"

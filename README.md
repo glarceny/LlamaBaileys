@@ -306,8 +306,11 @@ Modules added by LlamaBaileys on top of the base fork:
 ## Compatibility
 
 - The package is named **`llamabaileys`**. If your bot imports the old `@itsliaaa/baileys` name, update the import string (or alias it in `package.json`).
-- The public API matches the base fork: `makeWASocket`, `sendMessage`, events and helpers keep their existing shapes. New options (`statusMentions`, `recentMessageCache`, `messageSecretStore`-backed internals) are additive.
-- Auth state from the base fork keeps working; new `message-secret` entries are written alongside it.
+- The public API matches the base fork: `makeWASocket`, `sendMessage`, events and helpers keep their existing shapes. New options (`statusMentions`, `recentMessageCache`, `association`, `newsletterSubscriberOnly`, `maxMessagesPerChat`, ...) are additive.
+- Auth state from the base fork keeps working; new `message-secret` entries are written alongside it. Session files are written with mode `0600` (and repaired on read if they were created by an older version).
+- **ESM-first**: the package is `"type": "module"`. `require()` works only on Node versions that support `require(esm)` (Node >= 20.19 / 22.12); on older versions use dynamic `import()`.
+- **Installing from Git**: prefer the HTTPS URL (`npm install git+https://github.com/glarceny/LlamaBaileys.git`) on hosts without GitHub SSH keys.
+- Deep imports such as `llamabaileys/lib/Utils/messages.js` keep working through the package `exports` map.
 
 ## Credits
 
