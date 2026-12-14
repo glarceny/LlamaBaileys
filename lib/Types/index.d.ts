@@ -1,4 +1,5 @@
 export * from "./Auth.js";
+export * from "./BusinessAgent.js";
 export * from "./GroupMetadata.js";
 export * from "./Chat.js";
 export * from "./Contact.js";

@@ -315,6 +315,11 @@ export function makeBusinessSocket(config: any): {
         };
     } | undefined>;
     resyncAppState: (...args: any[]) => Promise<any>;
+    getAgents: () => Promise<import("../Types/BusinessAgent.js").BusinessAgent[]>;
+    getChatAssignment: (jid: string) => Promise<import("../Types/BusinessAgent.js").BusinessAgent | undefined>;
+    getAssignedChats: (agent: string | import("../Types/BusinessAgent.js").BusinessAgent) => Promise<string[]>;
+    assignChat: (jid: string, agent: string | import("../Types/BusinessAgent.js").BusinessAgent) => Promise<void>;
+    unassignChat: (jid: string) => Promise<void>;
     chatModify: (mod: any, jid: any) => Promise<void>;
     cleanDirtyBits: (type: any, fromTimestamp: any) => Promise<void>;
     addOrEditContact: (jid: any, contact: any) => Promise<void>;

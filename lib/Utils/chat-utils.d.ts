@@ -403,6 +403,16 @@ export function chatModificationToAppPatch(mod: any, jid: any): {
     type: string;
     apiVersion: number;
     operation: proto.SyncdMutation.SyncdOperation;
+} | {
+    syncAction: {
+        chatAssignment: {
+            deviceAgentId: any;
+        };
+    };
+    index: any[];
+    type: string;
+    apiVersion: number;
+    operation: proto.SyncdMutation.SyncdOperation;
 };
 export function processSyncAction(syncAction: any, ev: any, me: any, initialSyncOpts: any, logger: any): void;
 import { proto } from '../../WAProto/index.js';

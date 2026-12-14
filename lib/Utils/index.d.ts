@@ -31,4 +31,5 @@ export * from "./mp4-boxes.js";
 export * from "./audio-duration.js";
 export * from "./group-history.js";
 export * from "./message-association.js";
+export * from "./chat-assignment.js";
 export * from "./proto-wire.js";
