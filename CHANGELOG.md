@@ -23,6 +23,7 @@
 - fix: an `encrypt` notification without `<count>` no longer throws; pre-keys are refilled with a full batch whenever `<count>` is present.
 - fix: media temp files are removed independently after a send; a missing file is ignored and real errors are logged with the path.
 - fix: the `<enc mediatype>` attribute is picked like WhatsApp Web, unwrapping view once, ephemeral, document-with-caption and other containers, and covering every media type (14 unit checks).
+- fix: delivery receipts for group statuses carry `class="status"`, like WhatsApp Web.
 
 ## 0.5.6 - 2026-11-14
 
