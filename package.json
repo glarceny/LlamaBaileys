@@ -1,7 +1,7 @@
 {
-   "name": "@itsliaaa/baileys",
+   "name": "llamabaileys",
    "version": "0.6.0",
-   "description": "A lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, and extended message type support.",
+   "description": "LlamaBaileys: a lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, extended message type support, and the Baileys 7.2 message add-on pipeline.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
    "type": "module",
@@ -13,7 +13,7 @@
    },
    "repository": {
       "type": "git",
-      "url": "git+https://github.com/itsliaaa/baileys.git"
+      "url": "git+https://github.com/glarceny/LlamaBaileys.git"
    },
    "files": [
       "lib/**/*",
@@ -32,8 +32,8 @@
       "whatsapp-bot",
       "whatsapp-web"
    ],
-   "homepage": "https://github.com/itsliaaa/baileys#readme",
-   "author": "Lia Wynn",
+   "homepage": "https://github.com/glarceny/LlamaBaileys#readme",
+   "author": "glarceny",
    "license": "MIT",
    "dependencies": {
       "@itsliaaa/starforge": "0.0.0-alpha.13",

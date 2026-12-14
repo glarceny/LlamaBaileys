@@ -18,7 +18,7 @@
 </p>
 
 > [!IMPORTANT]
-> LlamaBaileys is a fork of [`@itsliaaa/baileys`](https://github.com/itsliaaa/baileys), which is itself a fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys).
+> LlamaBaileys is a fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys).
 > Full credit and respect belong to the original Baileys maintainers and contributors:
 >
 > https://github.com/WhiskeySockets/Baileys
@@ -2025,9 +2025,7 @@ sock.ev.on('settings.update', (update) => {})
 
 ### 📦 Fork Base
 
-LlamaBaileys is based on:
-1. [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) - the original Baileys.
-2. [itsliaaa/baileys](https://github.com/itsliaaa/baileys) - the lightweight fork LlamaBaileys was started from.
+LlamaBaileys is based on [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), the original Baileys.
 
 ### 📣 Credits
 
@@ -2040,6 +2038,4 @@ Full credit is attributed to the original maintainers and contributors of Bailey
 
 <!-- Please do not replace the names above with yours. It's disrespectful. -->
 
-This project also includes the enhancements and modifications made by [Lia Wynn](https://github.com/itsliaaa) in the base fork.
-
-LlamaBaileys-specific modifications are maintained by [glarceny](https://github.com/glarceny).
+LlamaBaileys is maintained by [glarceny](https://github.com/glarceny).

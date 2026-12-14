@@ -21,7 +21,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-          scope: '@itsliaaa'
 
       - run: corepack enable
       - run: yarn install --no-immutable
@@ -36,7 +35,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com
-          scope: '@itsliaaa'
 
       - name: Publish to GitHub Packages
         run: npm publish --tag latest
