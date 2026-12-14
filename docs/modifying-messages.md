@@ -1,0 +1,158 @@
+# Modifying messages
+
+Edits, deletes, pins and keeps are sent with `sendMessage` and target an
+existing message key.
+
+## Edit
+
+```js
+const sent = await sock.sendMessage(jid, { text: 'hello' })
+
+await sock.sendMessage(jid, { text: 'hello, edited', edit: sent.key })
+```
+
+The content is wrapped in a `protocolMessage` of type `MESSAGE_EDIT` carrying
+the edited message and `timestampMs`. The stanza gets `edit="1"` (`edit="3"` for
+channels).
+
+On the receiving side an edit is applied only if it arrives within **20
+minutes** of the parent message (`MESSAGE_EDIT_WINDOW_SECONDS = 20 * 60`), and
+only when the editor is the parent's author. Decrypted edits are surfaced as:
+
+```js
+sock.ev.on('messages.update', updates => {
+  for (const { key, update } of updates) {
+    if (update.message?.editedMessage) {
+      console.log(key.id, 'edited to', update.message.editedMessage.message)
+    }
+  }
+})
+```
+
+## Delete (revoke)
+
+```js
+await sock.sendMessage(jid, { delete: sent.key })
+```
+
+This sends a `protocolMessage` of type `REVOKE` and sets `edit="7"`. When you
+delete another participant's message in a group as an admin, the attribute is
+`edit="8"` instead. The stored message secret of the revoked message is
+forgotten.
+
+## Pin / unpin
+
+```js
+await sock.sendMessage(jid, { pin: received.key, type: 1, time: 86400 })
+await sock.sendMessage(jid, { pin: received.key, type: 2 })
+```
+
+`type` is the proto `PinInChatMessage.Type`: `1` pins for everyone
+(`PIN_FOR_ALL`), `2` unpins (`UNPIN_FOR_ALL`). `time` (seconds) is the pin
+duration and defaults to 86400 for pins; the stanza carries `edit="2"`.
+
+## Keep in chat
+
+```js
+await sock.sendMessage(jid, { keep: received.key, type: 1 })
+```
+
+Builds a `keepInChatMessage` with the given `KeepType` (1 keeps, 2 undoes the
+keep) and a timestamp. It uses `edit="7"`, the same stanza class as a delete.
+
+## Association-based linked messages
+
+A message can be linked to a parent with the `association` option:
+
+```js
+await sock.sendMessage(jid, {
+  image: { url: './hd.jpg' },
+  association: { type: 'HD', parent: sent.key }
+})
+```
+
+`parent` may be a message key or an object with a `key` property. The older
+`albumParentKey` option is equivalent to an explicit `MEDIA_ALBUM`
+association:
+
+```js
+await sock.sendMessage(jid, { image: { url: './child.jpg' }, albumParentKey: albumParent.key })
+```
+
+### Accepted association names
+
+From `messageAssociationTypes` (`lib/Types/MessageAssociation.js`):
+
+`UNKNOWN`, `MEDIA_ALBUM`, `BOT_PLUGIN`, `EVENT_COVER_IMAGE`, `STATUS_POLL`,
+`HD_VIDEO_DUAL_UPLOAD`, `STATUS_EXTERNAL_RESHARE`, `MEDIA_POLL`,
+`STATUS_ADD_YOURS`, `STATUS_NOTIFICATION`, `HD_IMAGE_DUAL_UPLOAD`,
+`STICKER_ANNOTATION`, `MOTION_PHOTO`, `STATUS_LINK_ACTION`, `VIEW_ALL_REPLIES`,
+`STATUS_ADD_YOURS_AI_IMAGINE`, `STATUS_QUESTION`, `STATUS_ADD_YOURS_DIWALI`,
+`STATUS_REACTION`, `HEVC_VIDEO_DUAL_UPLOAD`, `POLL_ADD_OPTION`,
+`AV1_VIDEO_DUAL_UPLOAD`, `STREAMED_HD_VIDEO_DUAL_UPLOAD`,
+`ORIGINAL_VIDEO_DUAL_UPLOAD`, `ORIGINAL_IMAGE_DUAL_UPLOAD`,
+`STREAMED_HEVC_VIDEO_DUAL_UPLOAD`.
+
+`HD` is a shortcut that resolves to `HD_IMAGE_DUAL_UPLOAD` or
+`HD_VIDEO_DUAL_UPLOAD` depending on the media you send.
+
+### HD media
+
+```js
+const original = await sock.sendMessage(jid, { image: { url: './photo.jpg' } })
+await sock.sendMessage(jid, {
+  image: { url: './photo-hd.jpg' },
+  association: { type: 'HD', parent: original.key }
+})
+```
+
+The HD copy is only sent after the parent was acknowledged by the server. An
+HD image stanza carries
+`<meta message_association_type="hd_image_dual_upload">` (channels also get
+the association meta for HD video). `HD` requires a regular image or video: it
+is rejected for edits, view-once, broadcasts/statuses and PTV/GIF videos.
+
+### Image poll
+
+```js
+const poll = await sock.sendMessage(jid, { poll: { name: 'Best?', values: ['A', 'B'], selectableCount: 1 } })
+await sock.sendMessage(jid, {
+  image: { url: './option-a.jpg' },
+  caption: 'A',
+  association: { type: 'MEDIA_POLL', parent: poll.key }
+})
+```
+
+The image is wrapped in `pollCreationOptionImageMessage`; use the poll option
+name as the caption.
+
+### Album associations
+
+Albums sent with the `album` content key already associate each child with the
+album parent (`MEDIA_ALBUM`). You can also associate a single message
+explicitly:
+
+```js
+await sock.sendMessage(jid, {
+  video: { url: './extra.mp4' },
+  association: { type: 'MEDIA_ALBUM', parent: albumKey }
+})
+```
+
+Album children are sent immediately (they do not wait for the parent ack).
+
+### What the library does with the child
+
+`associateMessage` writes
+`messageContextInfo.messageAssociation = { associationType, parentMessageKey }`
+on the child. HD images outside channels are wrapped in
+`associatedChildMessage` so clients that do not understand the association
+skip the child instead of showing it; `normalizeMessageContent` unwraps it on
+receive. Poll option images are wrapped in `pollCreationOptionImageMessage`.
+
+### Validation errors
+
+Invalid combinations throw an `HttpError` with status 400, for example using
+both `association` and `albumParentKey`, an unknown association type, an HD
+association on a video when you sent an image, or an HD image that is actually
+a PTV/GIF/view-once/edit.

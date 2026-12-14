@@ -43,6 +43,32 @@
 
 ---
 
+## Documentation
+
+The complete guide lives in [`docs/`](docs/index.md):
+
+- [Documentation index](docs/index.md)
+- [Getting started](docs/getting-started.md) - requirements, install, auth state, quick start, pairing code and QR
+- [Sending messages](docs/sending-messages.md) - text, mentions, quotes, media, albums, sticker packs, view once, rich responses, ad replies, payments, products
+- [Interactive messages](docs/interactive-messages.md) - buttons, lists, native flow, carousels, templates and reading replies
+- [Modifying messages](docs/modifying-messages.md) - edit, delete, pin, keep-in-chat and association-based linked messages
+- [Statuses](docs/statuses.md) - personal and group statuses, status mentions and receipts
+- [Groups](docs/groups.md) - participants, settings, invite links, ephemeral, member tags, communities and group history
+- [Channels](docs/channels.md) - newsletter create, media, subscriber-only posts, edit/delete, participants, settings, reactions and views
+- [Business](docs/business.md) - catalog, collections, products, chat assignment and business profile
+- [Media](docs/media.md) - upload, download, ranged downloads, retries, thumbnails, audio duration and video metadata
+- [Events](docs/events.md) - the complete event map with payload shapes
+- [Store](docs/store.md) - `makeInMemoryStore`, binding, persistence and `maxMessagesPerChat`
+- [Connection](docs/connection.md) - version fetching, pairing, reconnect, offline catch-up, presence and call stanzas
+- [Auth](docs/auth.md) - auth stores, key types, message-secret records, security and migration notes
+- [Privacy](docs/privacy.md) - privacy settings, blocklist, profile management, labels and quick replies
+- [Internals](docs/internals.md) - socket layers, add-on pipeline, message-secret store, LID/PN, retry manager, proto-wire and Signal
+- [Testing](docs/testing.md) - `npm test`, what the suite covers and how to add tests
+- [Migration](docs/migration.md) - the package rename, ESM-first notes and auth state compatibility
+- [Security](docs/security.md) - auth file permissions, token handling, `decrypt-fail` and responsible use
+
+---
+
 ## Overview
 
 LlamaBaileys is an ESM-first TypeScript/JavaScript library for talking to the WhatsApp Web API over the binary Noise/protobuf protocol - no browser, no Selenium. It started from the lightweight `@itsliaaa/baileys` fork and keeps its production-oriented fixes while tracking the upstream Baileys architecture.

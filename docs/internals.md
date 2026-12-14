@@ -1,0 +1,147 @@
+# Internals
+
+How the library is put together. Paths are relative to `lib/`.
+
+## Socket layers
+
+`Socket/index.js` exports `makeWASocket`, which merges your config over
+`DEFAULT_CONNECTION_CONFIG` and calls `makeCommunitiesSocket`. Each file adds a
+feature area and spreads the previous socket:
+
+```text
+makeSocket              Socket/socket.js       transport, noise handshake, pairing, queries
+  makeChatsSocket       Socket/chats.js        app state, privacy, profile, presence, init queries
+    makeGroupsSocket    Socket/groups.js       group IQs
+      makeNewsletterSocket Socket/newsletter.js  channel MEX queries
+        makeMessagesSocket Socket/messages-send.js  encryption, relayMessage, sendMessage
+          makeMessagesRecvSocket Socket/messages-recv.js  receive pipeline, receipts, retries, calls
+            makeBusinessSocket Socket/business.js  catalog, products, profile
+              makeCommunitiesSocket Socket/communities.js  communities
+```
+
+(Indented = calls into.) The returned object contains every layer's methods,
+for example `sock.sendMessage`, `sock.groupMetadata`,
+`sock.newsletterCreate`, `sock.getCatalog` and `sock.requestPairingCode`.
+
+### The raw socket
+
+`Socket/socket.js`:
+
+- opens the WebSocket (`Socket/Client/websocket.js`, using the global
+  `WebSocket` or the `ws` peer),
+- performs the Noise handshake (`Utils/noise-handler.js`),
+- sends/receives binary nodes (`WABinary/encode.js` / `decode.js`),
+- dispatches stanzas by callback tag (`CB:<tag>,<attr>:<value>,<child>`),
+- handles pairing (QR refs, pairing code, `pair-success`),
+- keeps the connection alive with pings,
+- runs the offline batch catch-up,
+- exposes `query`, `sendNode`, `waitForMessage`, `logout`, `end`, ... .
+
+`query(node, timeoutMs?)` assigns a tag id, sends the node and waits for the
+matching response; error responses throw `HttpError` with the server's status
+code.
+
+### Event buffer
+
+`Utils/event-buffer.js` wraps `node:events` with buffering. During history sync
+important events are collected and flushed in consolidated form
+(`messaging-history.set`, chat/contact/message upserts, ...). The buffer also
+re-emits each consolidated event individually and exposes the raw
+`event` event.
+
+## Message add-on pipeline
+
+Files: `Utils/message-addon.js`, `Utils/message-secret-crypto.js`,
+`Utils/message-secret-store.js`, wired in `Utils/process-message.js`.
+
+1. Every incoming message's secret is stored by `MessageSecretStore.rememberMessages`.
+2. `processMessage` sees an add-on kind (`getMessageAddonKind`) and calls
+   `processMessageAddon`.
+3. `decryptMessageAddon` extracts the envelope (poll vote, encrypted reaction,
+   comment, event response, secret-encrypted edit/add-option/bot message),
+   resolves the parent's secret (memory -> key store -> `getMessage`), tries
+   LID/PN sender pairs in WhatsApp Web's order, decrypts with
+   HKDF-SHA256 + AES-256-GCM and validates the plaintext.
+4. The result is surfaced through the ordinary events:
+   `messages.update` (`pollUpdates`, `eventResponses`, edited `message`),
+   `messages.reaction`, or `messages.upsert` for decrypted comments.
+
+Failure reasons are `not-addon`, `invalid-envelope`, `sender-mismatch`,
+`parent-missing`, `secret-missing`, `secret-bad-length`, `decrypt-failed`,
+`decode-failed`, `invalid-payload` and `outside-edit-window`. Edits older than
+20 minutes are rejected (`MESSAGE_EDIT_WINDOW_SECONDS`).
+
+## Message-secret store
+
+`MessageSecretStore` (`Utils/message-secret-store.js`) is a batching writer in
+front of the auth key store:
+
+- in-memory LRU of 1024 recent records,
+- `pending` -> `inFlight` -> persisted (`message-secret` key type),
+- 500 records per write, exponential retry (1 s .. 60 s),
+- writes run through an `AsyncLocalStorage.snapshot()` so they never join the
+  caller's transaction,
+- `close()` stops retries when the socket ends.
+
+## LID / PN identity
+
+WhatsApp addresses users by phone number (`@s.whatsapp.net`, "PN") or by a
+hidden identifier (`@lid`, "LID"), and devices as `user:device@server`. Helpers
+live in `WABinary/jid-utils.js` (`jidDecode`, `jidEncode`, `jidNormalizedUser`,
+`isLidUser`, `isPnUser`, `isHostedLidUser`, `isHostedPnUser`, ...) and
+`Signal/lid-mapping.js` (`LIDMappingStore` with `getLIDForPN`, `getPNForLID`,
+`storeLIDPNMappings`).
+
+Message keys may carry `remoteJidAlt` / `participantAlt` with the alternate
+form, groups have an `addressingMode` (`lid` or `pn`), and the add-on resolver
+tries both forms when deriving keys.
+
+## Retry manager
+
+`Utils/message-retry-manager.js`:
+
+- caches recently sent messages for retry receipts
+  (`recentMessageCache: { maxMessages, ttlMs }`, default 256 messages, no TTL),
+- tracks retry counts per message (`msgRetryCounterCache` can persist them),
+- recreates Signal sessions on request (`enableAutoSessionRecreation`, MAC
+  errors recreate immediately),
+- sends phone-number requests and tracks statistics.
+
+`messages-recv.js` also recovers from PHASH mismatches by invalidating the
+sender key memory and resending the cached message.
+
+## Proto wire helpers
+
+`Utils/proto-wire.js` contains minimal protobuf wire encoding/decoding
+(varint, length-delimited fields) for messages and fields that the bundled
+proto package does not ship yet - protobufjs drops unknown fields when
+decoding. Fixed-width fields are skipped.
+
+## Signal layers
+
+- `Transport/` - the Signal protocol layer: `curve.js` (Curve25519 key
+  operations backed by `baileys-core`), `crypto.js`, `session-builder.js`,
+  `session-cipher.js`, `session-record.js`, `internals.js`.
+- `Signal/libsignal.js` - `makeLibSignalRepository(auth, logger, pnToLIDFunc)`
+  exposes `encryptMessage`, `decryptMessage`, `encryptGroupMessage`,
+  `decryptGroupMessage`, `processSenderKeyDistributionMessage`,
+  `hasSenderKey`, `validateSession`, `deleteSession`, `migrateSession`,
+  `injectE2ESession`, `jidToSignalProtocolAddress`, `lidMapping` and `close()`.
+- `Signal/Group/` - sender-key protocol (`SenderKeyName`, `SenderKeyRecord`,
+  `GroupCipher`, `GroupSessionBuilder`, `SenderKeyDistributionMessage`, ...).
+
+The socket uses `authState.keys` for all of it, so any auth store works.
+
+## Other subsystems
+
+- `WAM/` - WhatsApp metrics events (`BinaryInfo`, `constants.js`); the socket
+  collects them in `sock.wamBuffer` and can send them with `sendWAMBuffer`.
+- `WAUSync/` - the USync protocol for contacts, devices, LID and status lookup
+  (`executeUSyncQuery`, `onWhatsApp`).
+- `Socket/mex.js` - `executeWMexQuery` for the newer JSON/MEX endpoints used by
+  channels, communities and business.
+- `Addon/` - shared primitives from `@itsliaaa/starforge` (cache, mutex,
+  queue, zip, file-type detection, QR encoding, audio waveform), `HttpError`,
+  `KeyedDB` and link-preview helpers.
+- `Utils/make-mutex.js` - `makeMutex` and `makeKeyedMutex` (per-key locks plus
+  `exclusive()` which waits for every key).
