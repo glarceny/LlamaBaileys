@@ -22,3 +22,6 @@ export * from "./browser-utils.js";
 export * from "./companion-reg-client-utils.js";
 export * from "./identity-change-handler.js";
 export * from "./stanza-ack.js";
+export * from "./message-secret-crypto.js";
+export * from "./message-addon.js";
+export * from "./message-secret-store.js";

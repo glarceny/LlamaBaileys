@@ -1,18 +1,10 @@
-# 🌱 @itsliaaa/baileys
-
-[![Logo](https://files.catbox.moe/c5s9g0.jpg)](https://www.npmjs.com/package/@itsliaaa/baileys)
+# 🦙 LlamaBaileys
 
 <p align="center">
-   A lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, and extended message type support.
+   A community Baileys v7 fork: lightweight, dependency-minimal, with newsletter media upload fixes, interactive messages, albums, extended message type support, and the Baileys 7.2 message-add-on pipeline.
    <br><br>
-   <a href="https://www.npmjs.com/package/@itsliaaa/baileys">
-      <img src="https://img.shields.io/npm/v/@itsliaaa/baileys?style=for-the-badge&logo=npm"/>
-   </a>
-   <a href="https://www.npmjs.com/package/@itsliaaa/baileys">
-      <img src="https://img.shields.io/npm/dm/@itsliaaa/baileys?style=for-the-badge&logo=npm"/>
-   </a>
-   <a href="https://github.com/itsliaaa/baileys">
-      <img src="https://img.shields.io/github/stars/itsliaaa/baileys?style=for-the-badge&logo=github"/>
+   <a href="https://github.com/glarceny/LlamaBaileys">
+      <img src="https://img.shields.io/badge/GitHub-LlamaBaileys-black?style=for-the-badge&logo=github"/>
    </a>
    <a href="LICENSE">
       <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"/>
@@ -20,26 +12,20 @@
    <a href="https://nodejs.org">
       <img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&labelColor=green&logoColor=white&style=for-the-badge"/>
    </a>
-   <a href="https://bun.sh">
-      <img src="https://img.shields.io/badge/bun-%3E%3D1.2-fbf0df?logo=bun&labelColor=14151a&logoColor=white&style=for-the-badge"/>
-   </a>
    <a href="#">
       <img src="https://img.shields.io/badge/ESM-only?logo=javascript&labelColor=yellow&logoColor=black&style=for-the-badge"/>
    </a>
 </p>
 
 > [!IMPORTANT]
-> To be clear, I am **NOT** the original maintainer of Baileys. Full credit and respect belong to:
+> LlamaBaileys is a fork of [`@itsliaaa/baileys`](https://github.com/itsliaaa/baileys), which is itself a fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys).
+> Full credit and respect belong to the original Baileys maintainers and contributors:
 >
 > https://github.com/WhiskeySockets/Baileys
 >
 > **Forking is completely acceptable. Removing attribution, contributor credits, or modification history is not.**
 >
-> **Read [NOTICE.md](https://github.com/itsliaaa/baileys/blob/main/NOTICE.md) for important attribution requirements and future maintenance plans.**
->
-> Thank you. 🤍
-
-☕ For donation: [Saweria](https://saweria.co/itsliaaa)
+> **Read [NOTICE.md](NOTICE.md) for the attribution requirements carried over from the base fork.**
 
 ### 📋 Table of Contents
 - [📋 Table of Contents](#-table-of-contents)
@@ -162,19 +148,19 @@ This fork designed for production use with a focus on clarity and safety:
 
 ### 📥 Installation
 
-Choose one of the following methods to install `@itsliaaa/baileys`.
+Choose one of the following methods to install `LlamaBaileys`.
 
 - 📄 Via `package.json`
 
 ```json
 # NPM
 "dependencies": {
-   "@itsliaaa/baileys": "latest"
+   "LlamaBaileys": "github:glarceny/LlamaBaileys"
 }
 
 # GitHub
 "dependencies": {
-   "@itsliaaa/baileys": "github:itsliaaa/baileys"
+   "LlamaBaileys": "github:glarceny/LlamaBaileys"
 }
 ```
 
@@ -182,10 +168,10 @@ Choose one of the following methods to install `@itsliaaa/baileys`.
 
 ```bash
 # NPM
-npm i @itsliaaa/baileys@latest
+npm i github:glarceny/LlamaBaileys
 
 # GitHub
-npm i github:itsliaaa/baileys
+npm i github:glarceny/LlamaBaileys
 ```
 
 - 🔗 Peer Dependencies
@@ -202,16 +188,16 @@ npm i github:itsliaaa/baileys
 
 ```javascript
 // --- ESM
-import { makeWASocket } from '@itsliaaa/baileys'
+import { makeWASocket } from 'LlamaBaileys'
 
 // --- CJS (tested and working on Node.js 24 ✅)
-const { makeWASocket } = require('@itsliaaa/baileys')
+const { makeWASocket } = require('LlamaBaileys')
 ```
 
 ### 🌐 Connect to WhatsApp (Quick Step)
 
 ```javascript
-import { makeWASocket, delay, DisconnectReason, useMultiFileAuthState } from '@itsliaaa/baileys'
+import { makeWASocket, delay, DisconnectReason, useMultiFileAuthState } from 'LlamaBaileys'
 
 // --- Connect with pairing code
 const myPhoneNumber = '6288888888888'
@@ -269,7 +255,7 @@ import {
    useMultiFileAuthState,
    useSingleFileAuthState,
    useSqliteAuthState
-} from '@itsliaaa/baileys'
+} from 'LlamaBaileys'
 ```
 
 - 🗒️ `useMultiFileAuthState(folder?: string)`
@@ -287,7 +273,7 @@ import {
 > I highly recommend building your own data store, as keeping an entire chat history in memory can lead to excessive RAM usage.
 
 ```javascript
-import { makeWASocket, makeInMemoryStore, delay, DisconnectReason, useMultiFileAuthState } from '@itsliaaa/baileys'
+import { makeWASocket, makeInMemoryStore, delay, DisconnectReason, useMultiFileAuthState } from 'LlamaBaileys'
 
 const myPhoneNumber = '6288888888888'
 
@@ -374,13 +360,13 @@ sock.sendMessage(jid, {
 })
 
 // --- Send a text message with a link preview
-const urlA = 'https://www.npmjs.com/package/@itsliaaa/baileys'
+const urlA = 'https://github.com/glarceny/LlamaBaileys'
 
 sock.sendMessage(jid, {
    text: urlA + ' 👆🏻 Check it out!',
    linkPreview: {
       'matched-text': urlA,
-      title: '🌱 @itsliaaa/baileys',
+      title: '🌱 LlamaBaileys',
       description: 'Underrated Baileys Fork',
       previewType: 0, // --- Use 1 for video playback in the link preview
       jpegThumbnail: fs.readFileSync('./path/to/image.jpg')
@@ -388,9 +374,9 @@ sock.sendMessage(jid, {
 })
 
 // --- Send a text message with a large link preview and favicon
-import { prepareWAMessageMedia } from '@itsliaaa/baileys'
+import { prepareWAMessageMedia } from 'LlamaBaileys'
 
-const urlB = 'https://www.npmjs.com/package/@itsliaaa/baileys#readme'
+const urlB = 'https://github.com/glarceny/LlamaBaileys#readme'
 
 const { imageMessage: image } = await prepareWAMessageMedia({
    image: {
@@ -409,7 +395,7 @@ sock.sendMessage(jid, {
    text: urlB + ' 👆🏻 Check it out!',
    linkPreview: {
       'matched-text': urlB,
-      title: '🌱 @itsliaaa/baileys',
+      title: '🌱 LlamaBaileys',
       description: 'Underrated Baileys Fork',
       previewType: 0,
       jpegThumbnail: fs.readFileSync('./path/to/image.jpg'),
@@ -555,7 +541,7 @@ const inviteCode = groupUrl
    ?.split('?')[0]
 
 const groupJid = '1201111111111@g.us'
-const groupName = '@itsliaaa/baileys'
+const groupName = 'LlamaBaileys'
 
 sock.sendMessage(jid, {
    groupInvite: {
@@ -580,7 +566,7 @@ sock.sendMessage(jid, {
       url: './path/to/image.jpg'
    },
    body: '👋🏻 Check my product here!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    product: {
       currencyCode: 'IDR',
       description: '🛍️ Interesting product!',
@@ -588,9 +574,9 @@ sock.sendMessage(jid, {
       productId: randomUUID(),
       productImageCount: 1,
       salePriceAmount1000: 65_000_000,
-      signedUrl: 'https://www.npmjs.com/package/@itsliaaa/baileys',
+      signedUrl: 'https://github.com/glarceny/LlamaBaileys',
       title: '📦 Starseed (Premium)',
-      url: 'https://www.npmjs.com/package/@itsliaaa/baileys'
+      url: 'https://github.com/glarceny/LlamaBaileys'
    },
    businessOwnerJid: '0@s.whatsapp.net'
 })
@@ -757,7 +743,7 @@ sock.sendMessage(jid, {
 > You can easily add syntax highlighting by importing `tokenizeCode` directly from Baileys.
 
 ```javascript
-import { tokenizeCode } from '@itsliaaa/baileys'
+import { tokenizeCode } from 'LlamaBaileys'
 
 const language = 'javascript'
 const code = 'console.log("Hello, World!")'
@@ -811,7 +797,7 @@ sock.sendMessage(jid, {
    }, {
       text: '3. Modded Baileys',
       title: 'Underrated Baileys Fork',
-      url: 'https://www.npmjs.com/package/@itsliaaa/baileys'
+      url: 'https://github.com/glarceny/LlamaBaileys'
    }],
    footerText: '---'
 })
@@ -970,7 +956,7 @@ sock.sendMessage(jid, {
    }],
    name: '📦 My Sticker Pack',
    publisher: '🌟 Lia Wynn',
-   description: '@itsliaaa/baileys'
+   description: 'LlamaBaileys'
 }, {
    quoted: message
 })
@@ -984,7 +970,7 @@ sock.sendMessage(jid, {
 // --- Regular buttons message
 sock.sendMessage(jid, {
    text: '👆🏻 Buttons!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    buttons: [{
       text: '👋🏻 SignUp',
       id: '#SignUp'
@@ -999,7 +985,7 @@ sock.sendMessage(jid, {
       url: './path/to/image.jpg'
    },
    caption: '👆🏻 Buttons and Native Flow!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    buttons: [{
       text: '👋🏻 Rating',
       id: '#Rating'
@@ -1037,7 +1023,7 @@ sock.sendMessage(jid, {
 ```javascript
 sock.sendMessage(jid, {
    text: '📋 List!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    buttonText: '📋 Select',
    title: '👋🏻 Hello',
    sections: [{
@@ -1069,12 +1055,12 @@ sock.sendMessage(jid, {
       url: './path/to/image.jpg'
    },
    caption: '🗄️️ Interactive!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    optionText: '👉🏻 Select Options', // --- Optional, wrap all native flow into a single list
    optionTitle: '📄 Select Options', // --- Optional
    offerText: '🏷️ Newest Coupon!', // --- Optional, add an offer into message
-   offerCode: '@itsliaaa/baileys', // --- Optional
-   offerUrl: 'https://www.npmjs.com/package/@itsliaaa/baileys', // --- Optional
+   offerCode: 'LlamaBaileys', // --- Optional
+   offerUrl: 'https://github.com/glarceny/LlamaBaileys', // --- Optional
    offerExpiration: Date.now() + 3_600_000, // --- Optional
    nativeFlow: [{
       text: '👋🏻 Greeting',
@@ -1085,10 +1071,10 @@ sock.sendMessage(jid, {
       call: '628123456789'
    }, {
       text: '📋 Copy',
-      copy: '@itsliaaa/baileys'
+      copy: 'LlamaBaileys'
    }, {
       text: '🌐 Source',
-      url: 'https://www.npmjs.com/package/@itsliaaa/baileys',
+      url: 'https://github.com/glarceny/LlamaBaileys',
       useWebview: true // --- Optional
    }, {
       text: '📋 Select',
@@ -1120,7 +1106,7 @@ sock.sendMessage(jid, {
 // --- Carousel & Native Flow
 sock.sendMessage(jid, {
    text: '🗂️ Interactive with Carousel!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    cards: [{
       image: {
          url: './path/to/image.jpg'
@@ -1129,7 +1115,7 @@ sock.sendMessage(jid, {
       footer: '🏷️️ Pinterest',
       nativeFlow: [{
          text: '🌐 Source',
-         url: 'https://www.npmjs.com/package/@itsliaaa/baileys',
+         url: 'https://github.com/glarceny/LlamaBaileys',
          useWebview: true
       }]
    }, {
@@ -1139,12 +1125,12 @@ sock.sendMessage(jid, {
       caption: '🖼️ Image 2',
       footer: '🏷️ Pinterest',
       offerText: '🏷️ New Coupon!',
-      offerCode: '@itsliaaa/baileys',
-      offerUrl: 'https://www.npmjs.com/package/@itsliaaa/baileys',
+      offerCode: 'LlamaBaileys',
+      offerUrl: 'https://github.com/glarceny/LlamaBaileys',
       offerExpiration: Date.now() + 3_600_000,
       nativeFlow: [{
          text: '🌐 Source',
-         url: 'https://www.npmjs.com/package/@itsliaaa/baileys'
+         url: 'https://github.com/glarceny/LlamaBaileys'
       }]
    }, {
       image: {
@@ -1155,8 +1141,8 @@ sock.sendMessage(jid, {
       optionText: '👉🏻 Select Options',
       optionTitle: '👉🏻 Select Options',
       offerText: '🏷️ New Coupon!',
-      offerCode: '@itsliaaa/baileys',
-      offerUrl: 'https://www.npmjs.com/package/@itsliaaa/baileys',
+      offerCode: 'LlamaBaileys',
+      offerUrl: 'https://github.com/glarceny/LlamaBaileys',
       offerExpiration: Date.now() + 3_600_000,
       nativeFlow: [{
          text: '🛒 Product',
@@ -1164,7 +1150,7 @@ sock.sendMessage(jid, {
          icon: 'default'
       }, {
          text: '🌐 Source',
-         url: 'https://www.npmjs.com/package/@itsliaaa/baileys'
+         url: 'https://github.com/glarceny/LlamaBaileys'
       }]
    }]
 }, {
@@ -1200,13 +1186,13 @@ sock.sendMessage(jid, {
       url: './path/to/image.jpg'
    },
    caption: '🫙 Template!',
-   footer: '@itsliaaa/baileys',
+   footer: 'LlamaBaileys',
    templateButtons: [{
       text: '👉🏻 Tap Here',
       id: '#Order'
    }, {
       text: '🌐 Source',
-      url: 'https://www.npmjs.com/package/@itsliaaa/baileys'
+      url: 'https://github.com/glarceny/LlamaBaileys'
    }, {
       text: '📞 Call',
       call: '628123456789'
@@ -1307,7 +1293,7 @@ sock.sendMessage(jid, {
       body: '❓ I dont know',
       thumbnail: fs.readFileSync('./path/to/image.jpg'), // --- Must in buffer format
       largeThumbnail: false, // --- Or true for bigger thumbnail
-      url: 'https://www.npmjs.com/package/@itsliaaa/baileys' // --- Optional, used for WhatsApp internal thumbnail caching and direct URL
+      url: 'https://github.com/glarceny/LlamaBaileys' // --- Optional, used for WhatsApp internal thumbnail caching and direct URL
    }
 }, {
    quoted: message
@@ -1351,7 +1337,7 @@ sock.sendMessage(jid, {
       text: '📃 Built manually from scratch using the raw WhatsApp proto structure',
       contextInfo: {
          externalAdReply: {
-            title: '@itsliaaa/baileys',
+            title: 'LlamaBaileys',
             thumbnail: fs.readFileSync('./path/to/image.jpg'),
             sourceApp: 'whatsapp',
             showAdAttribution: true,
@@ -1515,7 +1501,7 @@ console.log('🔗 Pairing code', ':', customPairingCode)
 > Automatically use available image processing library: `sharp`, `@napi-rs/image`, or `jimp`
 
 ```javascript
-import { getImageProcessingLibrary } from '@itsliaaa/baileys'
+import { getImageProcessingLibrary } from 'LlamaBaileys'
 import { readFile } from 'fs/promises'
 
 const lib = await getImageProcessingLibrary()
@@ -1569,7 +1555,7 @@ console.dir(output, { depth: null })
 
 ```javascript
 // --- Create a new one
-sock.newsletterCreate('@itsliaaa/baileys', '📣 Fresh updates weekly')
+sock.newsletterCreate('LlamaBaileys', '📣 Fresh updates weekly')
 
 // --- Get info
 const metadata = sock.newsletterMetadata('1231111111111@newsletter')
@@ -1594,10 +1580,10 @@ sock.newsletterDemote('1231111111111@newsletter', '6281111111111@s.whatsapp.net'
 sock.newsletterChangeOwner('1231111111111@newsletter', '6281111111111@s.whatsapp.net')
 
 // --- Update newsletter
-sock.newsletterUpdate('1231111111111@newsletter', { name: '@itsliaaa/baileys' })
+sock.newsletterUpdate('1231111111111@newsletter', { name: 'LlamaBaileys' })
 
 // --- Change name
-sock.newsletterUpdateName('1231111111111@newsletter', '📦 @itsliaaa/baileys')
+sock.newsletterUpdateName('1231111111111@newsletter', '📦 LlamaBaileys')
 
 // --- Change description
 sock.newsletterUpdateDescription('1231111111111@newsletter', '📣 Fresh updates weekly')
@@ -1632,7 +1618,7 @@ sock.newsletterDelete('1231111111111@newsletter')
 
 ```javascript
 // --- Create a new one and add participants using their JIDs
-const group = sock.groupCreate('@itsliaaa/baileys', ['628123456789@s.whatsapp.net'])
+const group = sock.groupCreate('LlamaBaileys', ['628123456789@s.whatsapp.net'])
 console.dir(group, { depth: null })
 
 // --- Get info
@@ -1669,7 +1655,7 @@ sock.groupParticipantsUpdate(jid, ['628123456789@s.whatsapp.net'], 'demote')
 sock.groupRequestParticipantsUpdate(jid, ['628123456789@s.whatsapp.net'], 'approve')
 
 // --- Change name
-sock.groupUpdateSubject(jid, '📦 @itsliaaa/baileys')
+sock.groupUpdateSubject(jid, '📦 LlamaBaileys')
 
 // --- Change description
 sock.groupUpdateDescription(jid, 'Updated description')
@@ -1723,14 +1709,14 @@ const group = await sock.groupGetInviteInfo('ABC123456789')
 console.log('👥 Got group info from invite code', ':', group)
 
 // --- Update bot member label
-sock.updateMemberLabel(jid, '@itsliaaa/baileys')
+sock.updateMemberLabel(jid, 'LlamaBaileys')
 ```
 
 #### 👥 Community Management
 
 ```javascript
 // --- Create a new one and add description
-const community = await sock.communityCreate('@itsliaaa/baileys', '📣 Fresh updates weekly')
+const community = await sock.communityCreate('LlamaBaileys', '📣 Fresh updates weekly')
 console.dir(community, { depth: null })
 
 // --- Create a subgroup for community and add participants using their JIDs
@@ -1763,7 +1749,7 @@ sock.communityLeave(jid)
 sock.communityRequestParticipantsUpdate(jid, ['628123456789@s.whatsapp.net'], 'approve')
 
 // --- Change name
-sock.communityUpdateSubject(jid, '📦 @itsliaaa/baileys')
+sock.communityUpdateSubject(jid, '📦 LlamaBaileys')
 
 // --- Change description
 sock.communityUpdateDescription(jid, 'Updated description')
@@ -1931,7 +1917,7 @@ console.dir(order, { depth: null })
 await sock.updateBusinessProfile({
    address: 'Jakarta, Indonesia',
    description: '🛒 Official Starseed Store',
-   websites: ['https://www.npmjs.com/package/@itsliaaa/baileys'],
+   websites: ['https://github.com/glarceny/LlamaBaileys'],
    email: 'more-more@gmail.com',
    hours: {
       timezone: 'Asia/Jakarta',
@@ -2037,32 +2023,23 @@ sock.ev.on('newsletter-settings.update', (update) => {})
 sock.ev.on('settings.update', (update) => {})
 ```
 
-### 🚀 Try the Bot
-
-A Simple WhatsApp Bot Built with Zapo.
-
-👉🏻 [@itsliaaa/starseed](https://github.com/itsliaaa/starseed#readme)
-
-A toolkit for building WhatsApp bots with Zapo.
-
-👉🏻 [@itsliaaa/starforge](https://www.npmjs.com/package/@itsliaaa/starforge)
-
 ### 📦 Fork Base
 
-This fork is based on [Baileys (GitHub)](https://github.com/WhiskeySockets/Baileys)
+LlamaBaileys is based on:
+1. [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) - the original Baileys.
+2. [itsliaaa/baileys](https://github.com/itsliaaa/baileys) - the lightweight fork LlamaBaileys was started from.
 
 ### 📣 Credits
 
-This fork uses Protocol Buffer definitions maintained by [WPP Connect](https://github.com/wppconnect-team) via [`wa-proto`](https://github.com/wppconnect-team/wa-proto)
+This project uses Protocol Buffer definitions maintained by [WPP Connect](https://github.com/wppconnect-team) via [`wa-proto`](https://github.com/wppconnect-team/wa-proto).
 
 Full credit is attributed to the original maintainers and contributors of Baileys:
 - [purpshell](https://github.com/purpshell)
 - [jlucaso1](https://github.com/jlucaso1)
 - [adiwajshing](https://github.com/adiwajshing)
 
-<!-- Please do not replace my name with yours. It's disrespectful. -->
+<!-- Please do not replace the names above with yours. It's disrespectful. -->
 
-This fork includes additional enhancements and modifications by [Lia Wynn](https://github.com/itsliaaa)
+This project also includes the enhancements and modifications made by [Lia Wynn](https://github.com/itsliaaa) in the base fork.
 
-> [!CAUTION]
-> ⚠️ **Modification, removal, or misrepresentation of these credits is strictly prohibited. Any redistribution or fork must preserve this section in its original form without exception.**
+LlamaBaileys-specific modifications are maintained by [glarceny](https://github.com/glarceny).

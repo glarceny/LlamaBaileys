@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 - 2026-12-14
+
+- feat: port the Baileys 7.2 message-add-on pipeline (`message-addon`, `message-secret-crypto`, `message-secret-store`).
+- feat: persist message secrets in the auth key store so edits, poll votes, reactions, comments, event responses and bot replies decrypt without relying on `getMessage`.
+- feat: enforce the 20 minute message-edit window and try every LID/PN identity candidate.
+- fix: normalise message-secret add-on target keys in `cleanMessage`.
+- fix: set `decrypt-fail="hide"` for every addon WA Web hides (secret-encrypted edits, event responses, poll votes, encrypted reactions).
+- chore: remember the secret of every sent message and forget it on revoke.
+- chore: brand the project as LlamaBaileys in the README (attribution unchanged).
+
 ## 0.5.6 - 2026-11-14
 
 - fix: don't build downloads on the `a.whatsapp.net` placeholder host.
