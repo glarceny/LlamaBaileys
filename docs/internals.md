@@ -71,6 +71,29 @@ Failure reasons are `not-addon`, `invalid-envelope`, `sender-mismatch`,
 `decode-failed`, `invalid-payload` and `outside-edit-window`. Edits older than
 20 minutes are rejected (`MESSAGE_EDIT_WINDOW_SECONDS`).
 
+## App state sync
+
+App state collections (`regular`, `critical_unblock_low`, ...) are synced by
+`resyncAppState` in `Socket/chats.js`: it asks `w:sync:app:state` for patches
+and snapshots, decodes them in `Utils/chat-utils.js`, applies mutations through
+`processSyncAction`, and saves `app-state-sync-version` per collection inside
+the key-store transaction.
+
+- A `server_sync` notification is acked immediately: every `<collection>` it
+  lists is resynced independently in the background, so one slow collection
+  holds up neither the ack nor the others.
+- A mutation that decrypts but does not decode as `SyncActionData` is skipped
+  instead of aborting the collection, but its value MAC is still mixed into the
+  LTHash (the server counted it), so the collection hash stays verifiable.
+- Failed collections retry with a snapshot; missing keys park a collection
+  until `APP_STATE_SYNC_KEY_SHARE` arrives.
+
+`resyncAppState` is exposed on the socket for manual resyncs:
+
+```js
+await sock.resyncAppState(['regular'], false) // collections, isInitialSync
+```
+
 ## Message-secret store
 
 `MessageSecretStore` (`Utils/message-secret-store.js`) is a batching writer in

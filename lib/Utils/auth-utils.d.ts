@@ -17,6 +17,14 @@ export function addTransactionCapability(state: any, logger: any, { maxCommitRet
     set: (data: any) => Promise<void>;
     isInTransaction: () => boolean;
     transaction: (work: any, key: any) => Promise<any>;
+    transactWith: (scope: {
+        records: Array<{
+            type: string;
+            id: string;
+        }>;
+    }, work: () => Promise<any>) => Promise<any>;
+    list?: (type: string) => AsyncIterable<readonly [string, any]>;
+    listIds?: (type: string) => AsyncIterable<string>;
     disposeTransactionStorage: () => void;
 };
 export function assertMeId(creds: any): any;

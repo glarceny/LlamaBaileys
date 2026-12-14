@@ -53,6 +53,44 @@ isGroupStatusMessage(msg)  // a group status post, or an addon flagged as one
 `extendedTextMessage`, looks through future-proof wrappers (view once,
 ephemeral, ...) and does not mutate the caller's object.
 
+## Status kinds and status sessions
+
+Every received status carries `statusKind`:
+
+| Stanza / content | `statusKind` |
+|---|---|
+| `<message from="status@broadcast">` | `'personal'` |
+| `<status from="...@g.us">` | `'group'` |
+| `<status from="...@newsletter">` | `'channel'` |
+| wrapped `groupStatusMessageV2` decrypted in a group | `'group'` |
+
+Plain chats have no `statusKind`. It drives the 24-hour retry skip and the
+`class="status"` attribute on delivery and retry receipts.
+
+A sender may publish a status on a status-scoped Signal session. The socket
+then passes `sessionScope: 'status'` to `signalRepository.decryptMessage`.
+`getStatusSessionMode` in the socket config mirrors the server's
+`status_infra_1_1_session_split` flag:
+
+| mode | behaviour |
+|---|---|
+| `0` | disabled |
+| `1` (default) | receiver: honour explicit `<meta session_scope="status"/>` |
+| `2` | sender |
+| `3` | forced (group statuses still need explicit metadata) |
+
+```js
+const sock = makeWASocket({ auth, getStatusSessionMode: () => 1 })
+```
+
+A custom signal repository must set `supportsStatusSessions: true` to receive
+the scope; otherwise decryption refuses the message with
+`UNSUPPORTED_STATUS_SESSION_ERROR_TEXT`. The built-in repository supports it:
+the status ratchet is stored beside the chat row (`<address>_status`), identity
+keys stay shared, and a status handshake built on the existing chat session
+falls back to it when the status row is empty. A status-scoped `deleteSession`
+keeps the chat row; the default scope removes both.
+
 ## Status mentions
 
 Mention up to five users or groups when posting a personal status:

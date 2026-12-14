@@ -36,6 +36,66 @@ works inside the socket.
 `initAuthCreds()` creates a fresh credentials object (key pairs, registration
 id, `advSecretKey`, `nextPreKeyId: 1`, `registered: false`, ...).
 
+## Record-scoped transactions
+
+The transaction wrapper keeps the legacy API and adds a record-scoped one:
+
+```js
+// legacy: one lock key, whole work() shares one mutation buffer
+await sock.authState.keys.transaction(async () => {
+  await sock.authState.keys.set({ session: { '628123.0': updated } })
+}, '628123@s.whatsapp.net')
+
+// record-scoped: lock exactly the records the work touches
+await sock.authState.keys.transactWith(
+  { records: [{ type: 'session', id: '628123.0' }, { type: 'identity-key', id: '628123.0' }] },
+  async () => {
+    const { '628123.0': session } = await sock.authState.keys.get('session', ['628123.0'])
+    await sock.authState.keys.set({ session: { '628123.0': rotate(session) } })
+  }
+)
+```
+
+- Locks are per `(type, id)`. Nested scopes reuse a lock the outer scope already
+  holds; a new record queues behind the current holder. Multi-record scopes
+  acquire in sorted order, so overlapping scopes cannot deadlock.
+- Reads and writes inside the scope are buffered and committed once when the
+  outermost `work()` resolves. Writes from detached async callbacks after that
+  are ignored (logged as a warning).
+- `list(type)` and `listIds(type)` are passed through from the backing store
+  (also through `makeCacheableSignalKeyStore`); they are never served from the
+  transaction cache.
+
+A process has exactly one `AsyncLocalStorage` for all key stores, with each
+store's context kept under its own owner token. This avoids the per-socket
+async-hook cost that leaked memory under long-running multi-socket processes.
+`disposeTransactionStorage()` only disables the shared storage when the last
+store is gone, so closing one socket cannot break another.
+
+## Migrating auth state
+
+`migrateAuthState` copies credentials and every Signal record type between auth
+states. The source must implement `list(type)`; the destination should
+implement `listIds(type)` to skip records that already exist. Records are
+written in batches (default 100), and a verification pass compares the id sets
+afterwards.
+
+```js
+import { migrateAuthState, useMultiFileAuthState, useSqliteAuthState } from 'llamabaileys'
+
+const from = await useMultiFileAuthState('auth_info_old')
+const to = await useSqliteAuthState('auth_info.db')
+
+const result = await migrateAuthState({ from: from.state, to: to.state })
+await to.saveCreds() // creds are only copied in memory
+
+console.log(result.counts, result.verified, result.warnings)
+```
+
+The multi-file, sqlite and single-file stores all expose `list`/`listIds` in
+this version (single-file ids are matched by the longest known key type). A
+custom store only needs a `list(type)` async iterable of `[id, value]`.
+
 ## Key types
 
 The key store is type-generic. Types used by the library:

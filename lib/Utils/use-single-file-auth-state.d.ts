@@ -4,6 +4,8 @@ export function useSingleFileAuthState(fileName: any): Promise<{
         keys: {
             get: (type: any, ids: any) => {};
             set: (data: any) => void;
+            list: (type: any) => AsyncGenerator<readonly [string, any]>;
+            listIds: (type: any) => AsyncGenerator<string>;
         };
     };
     saveCreds: () => any;
