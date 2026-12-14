@@ -168,3 +168,28 @@ The socket uses `authState.keys` for all of it, so any auth store works.
   `KeyedDB` and link-preview helpers.
 - `Utils/make-mutex.js` - `makeMutex` and `makeKeyedMutex` (per-key locks plus
   `exclusive()` which waits for every key).
+
+## Capturing unknown message types
+
+WhatsApp can add message types after the proto revision bundled here. Unknown fields are
+dropped by the decoder, so the decoded message looks empty. To research such a message,
+set `captureUnknownMessages`: it is called with `{ key, message, raw }`, where `raw` is the
+decrypted payload before decoding (the only place the new fields still exist).
+
+```js
+import { appendFile } from 'node:fs/promises'
+
+const sock = makeWASocket({
+  auth: state,
+  captureUnknownMessages: async ({ key, raw }) => {
+    await appendFile('unknown-messages.jsonl', JSON.stringify({
+      at: Date.now(),
+      key,
+      raw: raw.toString('base64')
+    }) + '\n')
+  }
+})
+```
+
+Decode the saved payload offline with a newer `protococktail`, match it against
+`WAProto/WAProto.proto`, then add the definition and regenerate the bindings.

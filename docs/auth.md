@@ -168,3 +168,7 @@ store persistent.
   shutting down.
 - Credentials are serialised with `BufferJSON`, so Buffers and Longs survive
   the round trip.
+
+## Session migration
+
+`migrateSession(fromJid, toJid)` moves a phone-number (PN) session to its LID. It migrates both the chat session row and the `_status` row, so status decryption keeps working after the migration.

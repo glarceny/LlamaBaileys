@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.7 - 2026-12-15
+
+- feat(debug): `captureUnknownMessages` hook receives unknown message types with the raw decrypted payload, so new WhatsApp types can be researched without changing the proto.
+- fix(signal): `migrateSession` also moves the `_status` session row when a PN is migrated to its LID.
+- test: unit checks for the capture hook.
+
 ## 0.6.6 - 2026-12-15
 
 - feat(proto): WAProto reconciled with the latest upstream schema (WhatsApp Web 2.3000.1058448691) while keeping every existing message, field, field number and enum value.
