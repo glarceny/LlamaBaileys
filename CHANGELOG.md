@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.4 - 2026-12-15
+
+- fix(retry): the retry budget is charged once per accepted message id (batched receipts included) and survives a reconnect through `msgRetryCounterCache`.
+- fix(send): a refused pre-key no longer fails the send to the other devices, and sender-key fan-out survives a partial refusal.
+- fix(session): LID sessions are force-refreshed only for newly mapped LIDs.
+- fix(usync): the bot profile protocol reads `<profile>` under `<bot>` and tolerates an empty `<bot/>`.
+- fix(communities): `communityMetadata()` falls back to the `<group><parent/>` parser and `communityFetchAllParticipating()` reads `<groups><group>`.
+- fix(newsletter): `newsletterCreate()` tolerates a channel without picture, description or name and throws when the reply has no id.
+- feat(groups): `groupParticipantsUpdate()` also returns the participant phone number.
+
 ## 0.6.3 - 2026-12-14
 
 - fix(media): ranged downloads return the rest of the file for `startByte` without `endByte`, and a first network chunk shorter than the AES block no longer breaks decryption.
