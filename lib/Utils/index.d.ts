@@ -28,5 +28,6 @@ export * from "./message-secret-store.js";
 export * from "./interactive-response.js";
 export * from "./group-status.js";
 export * from "./mp4-boxes.js";
+export * from "./audio-duration.js";
 export * from "./group-history.js";
 export * from "./proto-wire.js";
