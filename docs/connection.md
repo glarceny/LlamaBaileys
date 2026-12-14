@@ -79,6 +79,9 @@ must be 8 characters.
 
 ## Reconnect and disconnect
 
+Sockets created with the default `autoConnect: true` are destroyed when their
+connection closes; recreate the socket with the same auth state:
+
 ```js
 sock.ev.on('connection.update', ({ connection, lastDisconnect, isNewLogin }) => {
   if (connection === 'close') {
@@ -89,6 +92,30 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect, isNewLogin }) => 
   }
 })
 ```
+
+With `autoConnect: false` the socket stays usable across connections and
+reconnects by itself:
+
+```js
+const sock = makeWASocket({ auth: state, autoConnect: false })
+await sock.connect()          // resolves once the connection is open
+await sock.disconnect()       // closes it and stops reconnecting
+
+// tune the policy (the default is exported as defaultReconnectPolicy)
+const sock2 = makeWASocket({
+  auth: state,
+  autoConnect: false,
+  reconnect: ({ statusCode, initiatedBy, attempt, isLoggedIn }) => attempt > 5 ? false : 2000
+})
+sock2.connect()
+```
+
+`defaultReconnectPolicy` reconnects at once on `restartRequired` (515, after
+pairing), stops for logged out/forbidden/replaced/multi-device mismatch, for a
+local `disconnect()`/`logout()`, and while not paired yet; otherwise it backs
+off 1 s, 2 s, 4 s ... up to 30 s plus up to 250 ms of jitter. `reconnect: false`
+disables reconnecting, and the option is ignored (with a warning) when
+`autoConnect` is true.
 
 `DisconnectReason` values: `connectionClosed` 428, `connectionLost` 408,
 `connectionReplaced` 440, `timedOut` 408, `loggedOut` 401, `badSession` 500,
@@ -159,6 +186,11 @@ sock.ev.on('call', ([call]) => {
 ```
 
 - `rejectCall(callId, callFrom)` sends a reject stanza.
+- Events for one call are emitted in arrival order (a per-call lock), and the
+  `offer`'s `callerPn`, `groupJid`, `isGroup` and `isVideo` are carried onto its
+  later `timeout`/`terminate` (and other) events. When a later event has no
+  `callerPn`, the caller's LID is resolved to its PN through the LID mapping and
+  the mapping is stored for next time.
 - `setCallStanzaHandler(handler)` registers a handler that sees every `<call>`
   stanza before processing. Return `{ ack: 'handled' }` to take over the
   stanza's acknowledgement; return anything else to let LlamaBaileys ack it.

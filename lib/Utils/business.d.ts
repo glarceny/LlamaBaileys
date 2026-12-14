@@ -47,3 +47,12 @@ export function parseProductNode(productNode: any): {
     isHidden: boolean;
 };
 export function uploadingNecessaryImages(images: any, waUploadToServer: any, timeoutMs?: number): Promise<any[]>;
+export function parseProductGraphQL(product: any): any;
+export function toProductGraphQLInput(product: any): any;
+export function parseCatalogGraphQL(response: any): {
+    products: any[];
+    nextPageCursor: any;
+};
+export function parseCollectionsGraphQL(response: any): {
+    collections: any[];
+};

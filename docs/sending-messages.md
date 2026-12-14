@@ -106,6 +106,21 @@ duration and display size from the file when you do not provide `seconds`,
 `isAiSticker: true` on a sticker marks the uploaded media type as
 `genai_sticker`.
 
+### Sticker with sound
+
+```js
+await sock.sendMessage(jid, {
+  sticker: { url: './sticker.webp' },
+  sound: { url: './sound.ogg' } // Ogg Opus or MP4/M4A
+})
+```
+
+The sound must be Ogg Opus or MP4/M4A, at most 1 MB and 30 seconds; it is
+uploaded as an `audioMessage` attached to the sticker and the result is wrapped
+in `audioStickerMessage` (older clients skip it). Sending a sound sticker to a
+channel, a status or a bot chat is rejected with a 400 `HttpError`, as WA Web
+does.
+
 ### Album
 
 ```js

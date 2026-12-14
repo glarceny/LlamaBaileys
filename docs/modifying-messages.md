@@ -12,8 +12,9 @@ await sock.sendMessage(jid, { text: 'hello, edited', edit: sent.key })
 ```
 
 The content is wrapped in a `protocolMessage` of type `MESSAGE_EDIT` carrying
-the edited message and `timestampMs`. The stanza gets `edit="1"` (`edit="3"` for
-channels).
+the edited message and `timestampMs`. The stanza gets `edit="1"`. For channels
+the edit is sent through the channel mutation path instead: the stanza addresses
+the original post ID with `edit="3"` and carries the edited payload.
 
 On the receiving side an edit is applied only if it arrives within **20
 minutes** of the parent message (`MESSAGE_EDIT_WINDOW_SECONDS = 20 * 60`), and
@@ -37,8 +38,9 @@ await sock.sendMessage(jid, { delete: sent.key })
 
 This sends a `protocolMessage` of type `REVOKE` and sets `edit="7"`. When you
 delete another participant's message in a group as an admin, the attribute is
-`edit="8"` instead. The stored message secret of the revoked message is
-forgotten.
+`edit="8"` instead. A channel delete uses the channel mutation path: it
+addresses the original post ID, carries no payload and sets `edit="8"`. The
+stored message secret of the revoked message is forgotten.
 
 ## Pin / unpin
 

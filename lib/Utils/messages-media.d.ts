@@ -5,6 +5,7 @@ export function getMediaKeys(buffer: any, mediaType: any): Promise<{
     macKey: any;
 }>;
 export function getAudioData(buffer: any, logger: any): Promise<any>;
+export function getAudioDuration(buffer: Buffer | string): Promise<number | undefined>;
 /** generates a thumbnail for a given media, if required */
 export function generateThumbnail(file: any, mediaType: any, options: any): Promise<{
     thumbnail: any;

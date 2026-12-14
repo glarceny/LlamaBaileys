@@ -62,7 +62,12 @@ await sock.sendMessage(channelJid, { text: 'hello, fixed', edit: sent.key })
 await sock.sendMessage(channelJid, { delete: sent.key })
 ```
 
-Channel edits use stanza attribute `edit="3"`; deletes use `edit="7"`.
+Channel edits and deletes are sent through the channel mutation path: the
+stanza addresses the original post ID, an edit carries the edited payload with
+`edit="3"`, and a delete carries no payload with `edit="8"` (revoke). The key
+must belong to the destination channel and carry an `id`; otherwise
+`sendMessage` throws a 400 `HttpError`. Media in an edited post keeps its
+server-generated thumbnail fields.
 
 ## Reactions
 

@@ -12,8 +12,10 @@ const page2 = await sock.getCatalog({ limit: 10, cursor: nextPageCursor })
 const other = await sock.getCatalog({ jid: '1234567890@s.whatsapp.net' })
 ```
 
-`jid` defaults to your own account. Each product is
+`jid` defaults to your own account (its LID when known). Each product is
 `{ id, imageUrls, reviewStatus, availability, name, retailerId, url, description, price, currency, isHidden }`.
+Both queries go through MEX (`QueryIds.CATALOG` / `CATALOG_COLLECTIONS`), like
+WA Web; the old `w:biz:catalog` IQ is no longer answered by the server.
 
 ## Collections
 
@@ -54,6 +56,11 @@ const { deleted } = await sock.productDelete([product.id])
   `isHidden`.
 - Images are uploaded automatically when they are not already hosted on
   `.whatsapp.net` (media type `product-catalog-image`).
+- The mutations use Facebook's GraphQL API with a business access token
+  (`QueryIds.CATALOG_ADD_PRODUCT`, `CATALOG_EDIT_PRODUCT`,
+  `CATALOG_DELETE_PRODUCT`), as WA Web does. The token is fetched on first use
+  through a silent nonce request and the `wa_ad_account_nonce` business
+  notification, and refreshed once if the server rejects it.
 
 ## Business profile
 

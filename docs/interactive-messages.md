@@ -183,7 +183,11 @@ anything that is not an interactive reply. For `native_flow` replies it parses
 ## Notes and limits
 
 - A `<biz>` node is attached automatically to button, list, template and native
-  flow messages (`shouldIncludeBizBinaryNode`).
+  flow messages (`shouldIncludeBizBinaryNode`). Legacy buttons and lists carry
+  the hosted-business form WA Web sends (`getBizNodeForMessage`): `actual_actors`,
+  `host_storage`, `privacy_mode_ts` and a `<quality_control source_type="third_party">`
+  child, which is what makes Android render them. A retry resend of such a
+  message repeats the same node.
 - Media headers must be image, video, document, product or location for
   interactive messages, and image, video or product for carousel cards.
 - Interactive replies are ordinary incoming messages; there is no special
