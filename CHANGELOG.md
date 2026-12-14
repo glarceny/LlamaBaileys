@@ -13,6 +13,10 @@
 - feat: `getInteractiveResponse()` helper for buttons, list, template and native flow replies.
 - feat: `recentMessageCache: { maxMessages, ttlMs }` option; the default is now 256 messages without a time limit, so late retries still find their message.
 - feat: group-status helpers (`wrapGroupStatusMessage`, `isGroupStatusStanza`, `generateStatusMentionMessage`, `getStatusMention`, ...) and a `statusMentions` option on `sendMessage` for status posts.
+- feat: `setCallStanzaHandler()` hook so calling plugins can take over call-stanza acks.
+- fix: stream errors map like WhatsApp Web (`connectionLost` 408 instead of `badSession` 500 when no code is sent; `516`/`<conflict>` map to `loggedOut`).
+- fix: `requestPairingCode()` waits for the `companion_hello` RPC and restores credentials when WhatsApp refuses.
+- fix: the offline catch-up keeps requesting batches until the offline end marker.
 
 ## 0.5.6 - 2026-11-14
 

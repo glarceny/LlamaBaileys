@@ -165,6 +165,8 @@ export const MEDIA_KEYS: string[];
 export const HISTORY_SYNC_PAUSED_TIMEOUT_MS: 120000;
 export const MIN_PREKEY_COUNT: 5;
 export const INITIAL_PREKEY_COUNT: 812;
+export const OFFLINE_BATCH_SIZE: 100;
+export const OFFLINE_BATCH_DEBOUNCE_MS: 100;
 export const UPLOAD_TIMEOUT: 30000;
 export namespace TimeMs {
     let Minute: number;
