@@ -1,5 +1,5 @@
 export { proto as WAProto };
-export const AssociationType: typeof proto.MessageAssociation.AssociationType;
+export const AssociationType: typeof proto.MessageAssociation.AssociationType & { STREAMED_HEVC_VIDEO_DUAL_UPLOAD: 25 };
 export const ButtonHeaderType: typeof proto.Message.ButtonsMessage.HeaderType;
 export const ButtonType: typeof proto.Message.ButtonsMessage.Button.Type;
 export const CarouselCardType: typeof proto.Message.InteractiveMessage.CarouselMessage.CarouselCardType;
