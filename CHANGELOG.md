@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 - 2026-12-14
+
+- chore(core): upgrade the Rust/WASM core from `whatsapp-rust-bridge` 0.5.5 to `baileys-core` 0.6.1 (Signal encryption/decryption faster, lighter app-state reads).
+
 ## 0.6.0 - 2026-12-14
 
 - feat: port the Baileys 7.2 message-add-on pipeline (`message-addon`, `message-secret-crypto`, `message-secret-store`).

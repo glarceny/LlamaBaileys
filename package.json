@@ -1,6 +1,6 @@
 {
    "name": "llamabaileys",
-   "version": "0.6.0",
+   "version": "0.6.1",
    "description": "LlamaBaileys: a lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, extended message type support, and the Baileys 7.2 message add-on pipeline.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
@@ -37,7 +37,7 @@
    "license": "MIT",
    "dependencies": {
       "@itsliaaa/starforge": "0.0.0-alpha.13",
-      "whatsapp-rust-bridge": "0.5.5"
+      "baileys-core": "0.6.1"
    },
    "peerDependencies": {
       "@napi-rs/image": "^1.12.0",
