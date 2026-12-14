@@ -19,6 +19,9 @@
 - fix: the offline catch-up keeps requesting batches until the offline end marker.
 - feat: MP4 video duration and display size are read from the file when the caller does not pass `seconds`, `width` or `height` (bounded box parser, rotation-aware).
 - feat: `newsletterSubscriberOnly` option marks a channel post as subscriber-only (`is_wamo_sub` meta), like WhatsApp Web.
+- fix: `MessageRetryManager.flushAll()` exists again as an alias of `clear()`, and the socket end handler calls `clear()`.
+- fix: an `encrypt` notification without `<count>` no longer throws; pre-keys are refilled with a full batch whenever `<count>` is present.
+- fix: media temp files are removed independently after a send; a missing file is ignored and real errors are logged with the path.
 
 ## 0.5.6 - 2026-11-14
 
