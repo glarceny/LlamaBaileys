@@ -12,6 +12,7 @@
 - feat: `KeyedMutex.exclusive()` and the Baileys 7.2 keyed-mutex semantics.
 - feat: `getInteractiveResponse()` helper for buttons, list, template and native flow replies.
 - feat: `recentMessageCache: { maxMessages, ttlMs }` option; the default is now 256 messages without a time limit, so late retries still find their message.
+- feat: group-status helpers (`wrapGroupStatusMessage`, `isGroupStatusStanza`, `generateStatusMentionMessage`, `getStatusMention`, ...) and a `statusMentions` option on `sendMessage` for status posts.
 
 ## 0.5.6 - 2026-11-14
 
