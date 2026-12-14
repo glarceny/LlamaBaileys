@@ -51,6 +51,17 @@ export class MessageRetryManager {
      */
     getRetryCount(messageId: any): any;
     /**
+     * Atomically check and increment the retry counter for a message
+     */
+    tryIncrement(messageId: any): {
+        proceed: boolean;
+        count: any;
+    };
+    /**
+     * Restore a persisted retry count, without lowering the in-memory one
+     */
+    restoreRetryCount(messageId: any, retryCount: any): void;
+    /**
      * Check if message has exceeded maximum retry attempts
      */
     hasExceededMaxRetries(messageId: any): boolean;
