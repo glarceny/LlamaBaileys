@@ -18,6 +18,7 @@
 - fix: `requestPairingCode()` waits for the `companion_hello` RPC and restores credentials when WhatsApp refuses.
 - fix: the offline catch-up keeps requesting batches until the offline end marker.
 - feat: MP4 video duration and display size are read from the file when the caller does not pass `seconds`, `width` or `height` (bounded box parser, rotation-aware).
+- feat: `newsletterSubscriberOnly` option marks a channel post as subscriber-only (`is_wamo_sub` meta), like WhatsApp Web.
 
 ## 0.5.6 - 2026-11-14
 
