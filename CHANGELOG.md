@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3 - 2026-12-14
+
+- fix(media): ranged downloads return the rest of the file for `startByte` without `endByte`, and a first network chunk shorter than the AES block no longer breaks decryption.
+- fix(messages): polls with an end time or hidden voter names (`pollCreationMessageV6`) are counted against their options like the older poll versions.
+- fix(messages): a quoted reply in a 1:1 chat no longer marks the quote as another chat when the quoted key has a device suffix or a LID/PN alias.
+- fix(newsletter): only channel image and video uploads request a server-generated thumbnail, and it is kept on the message.
+- fix(recv): Restricted chat placeholders (`<unavailable type="sender_drop">`) are emitted with the reason instead of asking the phone for a resend.
+
 ## 0.6.2 - 2026-12-14
 
 - fix(security): auth session files are created with mode `0600` and existing files are repaired on read.
