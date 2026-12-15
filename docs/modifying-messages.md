@@ -172,7 +172,16 @@ send time when the parent is already too old:
 { parentId, ageSeconds, windowSeconds } editing a message older than the WhatsApp edit window
 ```
 
-Set `rejectLateEdits: true` on the socket to turn the warning into a 400 error.
+Choose what happens with `lateEditFallback` on the socket:
+
+| Value | Behaviour |
+|---|---|
+| `'warn'` (default) | log a warning and send the edit anyway |
+| `'send'` | send the new content as a normal message instead of an edit the client cannot apply |
+| `'reject'` | throw a 400 error (`rejectLateEdits: true` is the old alias) |
+
+`'send'` is the safe choice for long streams: the recipient gets the final text as
+a new bubble instead of a placeholder.
 
 For long streams that keep editing one message, rotate the placeholder: after
 about 15 minutes send the last edit to the old message (best effort), then send a

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.13 - 2026-12-15
+
+- feat: `lateEditFallback: 'warn' | 'send' | 'reject'` decides what a send does when the parent is older than the WhatsApp edit window; `'send'` delivers the content as a new message so the recipient sees no placeholder.
+
 ## 0.6.12 - 2026-12-15
 
 - feat: `editOutsideWindow()` is shared by the receive path and a new send-time check: editing a parent older than the WhatsApp edit window logs a warning with its age, and `rejectLateEdits: true` turns it into a 400 error.
