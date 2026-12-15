@@ -121,6 +121,27 @@ in `audioStickerMessage` (older clients skip it). Sending a sound sticker to a
 channel, a status or a bot chat is rejected with a 400 `HttpError`, as WA Web
 does.
 
+### Replying with a sticker
+
+`quoted` works with any content type, stickers included:
+
+```js
+// reply with a plain sticker
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } }, { quoted: received })
+
+// reply with a sticker that also carries sound
+await sock.sendMessage(
+  jid,
+  { sticker: { url: './sticker.webp' }, sound: { url: './sound.ogg' } },
+  { quoted: received }
+)
+```
+
+The quote is attached to the `stickerMessage` itself. For a sound sticker the
+sticker is wrapped in `audioStickerMessage`, so the quote is written on the
+inner `stickerMessage` (the wrapper has no context info field) - this keeps the
+reply visible on clients that render sound stickers.
+
 ### Album
 
 ```js
