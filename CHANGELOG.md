@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.12 - 2026-12-15
+
+- feat: `editOutsideWindow()` is shared by the receive path and a new send-time check: editing a parent older than the WhatsApp edit window logs a warning with its age, and `rejectLateEdits: true` turns it into a 400 error.
+- docs: the edit window and placeholder rotation are documented in `docs/modifying-messages.md`.
+
 ## 0.6.11 - 2026-12-15
 
 - fix(security): the SQLite auth database, its `-wal` and `-shm` files are chmodded to `0600`, and an existing auth folder is repaired to `0700`.

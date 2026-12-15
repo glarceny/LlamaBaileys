@@ -158,3 +158,23 @@ Invalid combinations throw an `HttpError` with status 400, for example using
 both `association` and `albumParentKey`, an unknown association type, an HD
 association on a video when you sent an image, or an HD image that is actually
 a PTV/GIF/view-once/edit.
+
+## The edit window
+
+WhatsApp only applies an edit within about **20 minutes** of the parent message
+(`MESSAGE_EDIT_WINDOW_SECONDS`). Edits that arrive later are not applied and the
+recipient can see a placeholder bubble instead.
+
+LlamaBaileys enforces the same limit when it receives an edit, and it warns at
+send time when the parent is already too old:
+
+```
+{ parentId, ageSeconds, windowSeconds } editing a message older than the WhatsApp edit window
+```
+
+Set `rejectLateEdits: true` on the socket to turn the warning into a 400 error.
+
+For long streams that keep editing one message, rotate the placeholder: after
+about 15 minutes send the last edit to the old message (best effort), then send a
+new message and continue streaming there. This keeps every edit inside the
+window.
