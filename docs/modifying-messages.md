@@ -159,6 +159,22 @@ both `association` and `albumParentKey`, an unknown association type, an HD
 association on a video when you sent an image, or an HD image that is actually
 a PTV/GIF/view-once/edit.
 
+## Sticker annotation
+
+`STICKER_ANNOTATION` (association type 11) is the proto's "sticker annotation or
+reaction to a message". WhatsApp Web only *receives* it, but you can send one
+with the generic association option:
+
+```js
+await sock.sendMessage(jid, { sticker: { url: './sticker.webp' } }, {
+  association: { type: 'STICKER_ANNOTATION', parent: received }
+})
+```
+
+This is an association, not an emoji reaction: the client decides how (or
+whether) to render it, so test it on the target phone. A real
+`ReactionMessage` only carries emoji text.
+
 ## The edit window
 
 WhatsApp only applies an edit within about **20 minutes** of the parent message
