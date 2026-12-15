@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.14 - 2026-12-15
+
+- fix(messages): a sticker with sound keeps its quoted reply: the quote context is attached to the inner stickerMessage, since the audioStickerMessage wrapper has no contextInfo field.
+
 ## 0.6.13 - 2026-12-15
 
 - feat: `lateEditFallback: 'warn' | 'send' | 'reject'` decides what a send does when the parent is older than the WhatsApp edit window; `'send'` delivers the content as a new message so the recipient sees no placeholder.
