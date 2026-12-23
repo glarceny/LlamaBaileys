@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.15 - 2026-12-23
+
+One release for the Baileys 7.3.0 parity wave.
+
+- feat: WhatsApp usernames (get/set/remove/check/resolve/learn, MEX queries, USync protocol).
+- feat: scheduled messages (`scheduledTimestamp`, `unscheduleMessage`, reveal-key handling, cache and retention).
+- feat: sticker packs (`stickerPack` option with the 7.3 encoder) and sticker-pack downloads.
+- feat: media transport helpers (`http-request`, `headers`, `map-yielding`), streaming sidecar for audio/video, audio mimetype detection, undici dispatcher uploads.
+- feat: `message-addon-send` builders (poll vote, event answer) with stanza meta attributes.
+- feat: interactive messages expanded (hosted biz node, copy-button offer adaptation, grouping checks).
+- fix: app-state key versioning and per-record key selection, event buffer ordering, binary encode/decode losslessness, SQLite auth store, group history, Mex/business ids and many small fixes.
+
 ## 0.6.14 - 2026-12-15
 
 - fix(messages): a sticker with sound keeps its quoted reply: the quote context is attached to the inner stickerMessage, since the audioStickerMessage wrapper has no contextInfo field.
