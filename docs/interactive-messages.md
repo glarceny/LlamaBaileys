@@ -98,6 +98,40 @@ mapped to a WhatsApp native flow name:
 - `offerText`, `offerUrl`, `offerCode`, `offerExpiration` add a
   `limited_time_offer` object to `messageParamsJson`.
 - `optionText`, `optionTitle` add a `bottom_sheet` object.
+- `copyButtonFormat` (top-level field next to `nativeFlow`: `'auto'`,
+  `'offer'`, `'wrapped'`, `'interactive'`) decides how a `cta_copy` button is
+  sent; see below.
+
+Buttons are checked against WhatsApp's grouping rules: quick replies only (up
+to 10) or call-to-action flows only (up to 3), with every button after the
+first a flow WA Web groups. A message that breaks them logs a warning
+(`nativeFlowButtonsBreakGrouping(buttons)` is exported for the check itself).
+
+### Copy buttons and device formats
+
+A text-only `cta_copy` interactive message is adapted per recipient device in
+1:1 sends. Primary phones (`device === 0`) get a `limited_time_offer` copy card;
+linked devices (WhatsApp Web, `device > 0`) get a plain `interactiveMessage`
+with a `cta_copy` button. A copy button with header media is wrapped in
+`documentWithCaptionMessage` for primary phones instead.
+
+```js
+import { patchInteractiveMessageForDevice, toCopyOfferMessage } from 'llamabaileys'
+
+const interactive = {
+  nativeFlowMessage: { buttons: [{ name: 'cta_copy', buttonParamsJson: '{"display_text":"Copy","copy_code":"ABC"}' }] }
+}
+toCopyOfferMessage(interactive).nativeFlowMessage.messageParamsJson
+// '{"limited_time_offer":{"text":"Copy","url":"","copy_code":"ABC"}}'
+
+patchInteractiveMessageForDevice({ interactiveMessage: interactive }, '123:0@s.whatsapp.net')
+// primary phone: the interactiveMessage now carries the limited_time_offer card
+```
+
+`copyButtonFormat: 'interactive'` or `'offer'` sends one uniform payload to
+every device instead (no per-device adaptation), and `'wrapped'` always wraps
+in `documentWithCaptionMessage`. `applyCopyButtonFormat(interactiveMessage,
+format, logger)` applies an explicit format to an already-built message.
 
 The interactive message can also carry `title`, `subtitle`, `thumbnail`,
 `audioFooter` (an audio message as the footer), `footer`, and for shop
@@ -183,11 +217,14 @@ anything that is not an interactive reply. For `native_flow` replies it parses
 ## Notes and limits
 
 - A `<biz>` node is attached automatically to button, list, template and native
-  flow messages (`shouldIncludeBizBinaryNode`). Legacy buttons and lists carry
-  the hosted-business form WA Web sends (`getBizNodeForMessage`): `actual_actors`,
-  `host_storage`, `privacy_mode_ts` and a `<quality_control source_type="third_party">`
-  child, which is what makes Android render them. A retry resend of such a
-  message repeats the same node.
+  flow messages (`shouldIncludeBizBinaryNode`). Lists and native flow messages
+  carry the plain form (`getBizNodeForMessage`): `<biz><list type="product_list"
+  v="2"/></biz>` and `<biz><interactive type="native_flow" v="1"><native_flow
+  v="9" name="mixed"/></interactive></biz>`. `mixed` is accepted for any button
+  set. Legacy buttons keep the hosted-business form (`actual_actors`,
+  `host_storage`, `privacy_mode_ts` and a `<quality_control
+  source_type="third_party">` child), which is what makes Android render them.
+  A retry resend of such a message repeats the same node.
 - Media headers must be image, video, document, product or location for
   interactive messages, and image, video or product for carousel cards.
 - Interactive replies are ordinary incoming messages; there is no special

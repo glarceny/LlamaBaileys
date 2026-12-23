@@ -32,7 +32,7 @@ is what `sendMessage` uses internally; its options are `messageId`,
 | `mediaUploadTimeoutMs` | Upload timeout for media |
 | `association` / `albumParentKey` | Link the message to a parent (see [Modifying messages](modifying-messages.md)) |
 | `scheduledTimestamp` | Schedule the message for later (Date or unix seconds) |
-| `backgroundColor`, `font` | Text bubble style |
+| `backgroundColor`, `font` | Bubble style; `backgroundColor` is a number or hex string and also colors voice notes |
 | `broadcast` | Treat the send as a broadcast (used by association validation) |
 
 ## Text
@@ -69,7 +69,14 @@ await sock.sendMessage(jid, { text: 'see above' }, { quoted: received })
 The quote is attached as `contextInfo` (`stanzaId`, `participant`,
 `quotedMessage`). `contextInfo.remoteJid` is only set when the quote comes from
 another chat - a device suffix or the LID/PN alias of the same 1:1 chat is not
-another chat.
+another chat. A plain-text reply is sent as `extendedTextMessage` so it has
+somewhere to carry the quote, `participant` is normalised, and the quoted
+payload is copied before its own `contextInfo` is stripped, so the message you
+quoted is not mutated. A channel post can only quote the same channel:
+
+```js
+await sock.sendMessage('123@newsletter', { text: 'post' }, { quoted: channelPost })
+```
 
 ## Media
 
@@ -356,7 +363,6 @@ await sock.sendMessage(jid, {
 ```js
 // contacts (one contact -> contactMessage, many -> contactsArrayMessage)
 await sock.sendMessage(jid, { contacts: { displayName: 'A', contacts: [{ vcard: 'BEGIN:VCARD...' }] } })
-
 // location
 await sock.sendMessage(jid, { location: { degreesLatitude: -6.2, degreesLongitude: 106.8 } })
 
@@ -372,6 +378,7 @@ await sock.sendMessage(jid, { groupInvite: { jid: groupJid, inviteCode: code, in
 // pin / keep in chat
 await sock.sendMessage(jid, { pin: received.key, type: 1, time: 86400 })
 await sock.sendMessage(jid, { keep: received.key, type: 1 })
+await sock.sendMessage(jid, { unkeep: received.key })
 
 // disappearing messages toggle in a group
 await sock.sendMessage(groupJid, { disappearingMessagesInChat: 86400 })
@@ -381,12 +388,13 @@ await sock.sendMessage(jid, { poll: { name: 'Lunch?', values: ['A', 'B'], select
 await sock.sendMessage(jid, { pollResult: { name: 'Lunch?', votes: [{ name: 'A', voteCount: 1 }] } })
 await sock.sendMessage(jid, { pollUpdate: { key: pollMsg.key, vote: encryptedVote } })
 
-// event
-await sock.sendMessage(jid, { event: { name: 'Meet', startDate: new Date(), description: 'x' } })
+// event (reminderOffsetSec is a whole number of seconds, 0 or more)
+await sock.sendMessage(jid, { event: { name: 'Meet', startDate: new Date(), description: 'x', reminderOffsetSec: 600 } })
 
-// share / request phone number
+// share / request phone number / request location
 await sock.sendMessage(jid, { sharePhoneNumber: true })
 await sock.sendMessage(jid, { requestPhoneNumber: true })
+await sock.sendMessage(jid, { requestLocation: true })
 
 // limit sharing
 await sock.sendMessage(jid, { limitSharing: true })
@@ -397,6 +405,27 @@ await sock.sendMessage(jid, { orderText: '2 coffees', thumbnail: thumbnailBuffer
 
 Interactive contents (buttons, lists, templates, carousels, native flow) have
 their own page: [Interactive messages](interactive-messages.md).
+
+### Building a poll vote
+
+`buildPollVoteMessage` encrypts a vote for a poll when you already have its
+`messageSecret` and the sender JIDs, and `buildEventResponseMessage` does the
+same for an event answer (`going`, `notGoing`, `maybe`):
+
+```js
+import { buildPollVoteMessage } from 'llamabaileys'
+
+const { pollUpdateMessage } = buildPollVoteMessage(
+  { key: pollMsg.key, selectedOptions: ['A'] }, // option names or 32-byte hashes
+  pollMsg.messageContextInfo.messageSecret,
+  { originalSender: pollMsg.key.participant || pollMsg.key.remoteJid, addonSender: sock.user.id }
+)
+await sock.sendMessage(jid, { pollUpdate: { key: pollMsg.key, vote: pollUpdateMessage.vote } })
+```
+
+`getAddonMetaAttrs(message)` returns the `<meta>` attributes a vote or event
+answer needs (`{ polltype: 'vote', content_type: 'add_on' }` or
+`{ event_type: 'response' }`); the socket adds them automatically.
 
 ## Status broadcasts
 

@@ -57,10 +57,32 @@ duration and defaults to 86400 for pins; the stanza carries `edit="2"`.
 
 ```js
 await sock.sendMessage(jid, { keep: received.key, type: 1 })
+await sock.sendMessage(jid, { unkeep: received.key })
 ```
 
 Builds a `keepInChatMessage` with the given `KeepType` (1 keeps, 2 undoes the
-keep) and a timestamp. It uses `edit="7"`, the same stanza class as a delete.
+keep) and a timestamp. `unkeep` always sends `UNDO_KEEP_FOR_ALL`; without
+`type`, `keep` sends `KEEP_FOR_ALL`. The key must have an `id` and a
+`remoteJid`, and only the wire fields (`remoteJid`, `fromMe`, `id`,
+`participant`) are copied. It uses `edit="7"`, the same stanza class as a
+delete.
+
+## Poll and event summaries
+
+`getAggregateVotesInPollMessage({ message, pollUpdates }, meId)` and
+`getAggregateResponsesInEventMessage({ eventResponses }, meId)` group the
+updates a poll or event received. Poll option hashes are compared as base64,
+the encoding WhatsApp uses:
+
+```js
+import { getAggregateVotesInPollMessage } from 'llamabaileys'
+
+const summary = getAggregateVotesInPollMessage({ message: pollMsg, pollUpdates: pollMsg.pollUpdates })
+// [{ name: 'A', voters: ['628...@s.whatsapp.net'] }, { name: 'B', voters: [] }, ...]
+```
+
+Event responses are read from `response` (live `messages.update`) or
+`eventResponseMessage` (history sync), so both sources count.
 
 ## Association-based linked messages
 

@@ -118,19 +118,19 @@ test('call events: the offer fields carry over to later events', () => {
     assert.equal(mergeCallEvent(noOffer, undefined), noOffer)
 })
 
-test('biz node: legacy lists and buttons use the hosted business form', () => {
+test('biz node: lists use the plain form, legacy buttons the hosted one', () => {
     const list = getBizNodeForMessage({ listMessage: { title: 'x' } })
     assert.equal(list.tag, 'biz')
-    assert.equal(list.attrs.actual_actors, '2')
-    assert.equal(list.attrs.host_storage, '2')
-    assert.match(list.attrs.privacy_mode_ts, /^\d+$/)
-    assert.deepEqual(list.content[0], { tag: 'list', attrs: { type: 'product_list', v: '2' } })
-    assert.equal(list.content[1].tag, 'quality_control')
-    assert.equal(list.content[1].attrs.source_type, 'third_party')
+    assert.deepEqual(list.attrs, {})
+    assert.deepEqual(list.content, [{ tag: 'list', attrs: { type: 'product_list', v: '2' } }])
 
     const buttons = getBizNodeForMessage({ buttonsMessage: { buttons: [] } })
+    assert.equal(buttons.attrs.actual_actors, '2')
+    assert.equal(buttons.attrs.host_storage, '2')
+    assert.match(buttons.attrs.privacy_mode_ts, /^\d+$/)
     assert.equal(buttons.content[0].tag, 'interactive')
     assert.equal(buttons.content[0].content[0].attrs.name, 'mixed')
+    assert.equal(buttons.content[0].content[0].attrs.v, '9')
     assert.equal(buttons.content[1].tag, 'quality_control')
 
     const ephemeral = getBizNodeForMessage({ ephemeralMessage: { message: { listMessage: {} } } })
@@ -146,7 +146,7 @@ test('biz node: native flow keeps its own node and text gets none', () => {
             {
                 tag: 'interactive',
                 attrs: { type: 'native_flow', v: '1' },
-                content: [{ tag: 'native_flow', attrs: { name: 'cta_url' } }]
+                content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
             }
         ]
     })

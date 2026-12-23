@@ -15,10 +15,11 @@ and `refreshMediaConn(force)` if you need them directly.
 - Uploads are tried against every host returned by the server (plus
   `customUploadHosts` from the config) and fail with a 500 `HttpError` when all
   hosts fail.
-- On Node the upload uses `node:https` (to avoid an undici buffering issue);
-  elsewhere it uses `fetch`.
+- Node and Bun upload through `node:https`; an undici dispatcher passed as
+  `fetchAgent`/`agent` uploads through the dispatcher itself, and other runtimes
+  use `fetch`.
 - `options.headers` and `fetchAgent`/`agent` from the socket config are used for
-  the request.
+  the request; credential headers are dropped when a redirect changes origin.
 
 ## Downloading
 
@@ -47,6 +48,8 @@ const stream = await downloadContentFromMessage(
 - It accepts messages wrapped in ephemeral/view-once/etc. via
   `extractMessageContent`, and link-preview thumbnails
   (`thumbnailDirectPath` without `url`).
+- A `stickerPackMessage` downloads the pack ZIP (`mediaType: 'sticker-pack'`),
+  even though it only carries a `directPath`.
 
 ### Ranged downloads
 
@@ -66,6 +69,40 @@ the IV. With `endByte` padding is disabled so the partial range decrypts; with
 the download host from `opts.host`, then from the `url` you passed (ignoring the
 `a.whatsapp.net` placeholder), then `mmg.whatsapp.net`. Extra options (headers,
 dispatcher, ...) are forwarded to the HTTP request as `opts.options`.
+
+### Agents and redirects
+
+Pass a Node `http`/`https` agent (for example `SocksProxyAgent` or
+`HttpsProxyAgent`) as `agent` to route media downloads through a proxy:
+
+```js
+const stream = await downloadContentFromMessage(mediaFields, 'image', { agent })
+// or, with the same option on the ranged downloader
+const part = await downloadEncryptedContent(url, keys, { startByte: 0, endByte: 65535, agent })
+```
+
+With an agent the request goes through `node:http(s)` (native fetch only accepts
+undici dispatchers). A `dispatcher` is still honoured on the fetch path.
+Redirects keep `authorization`, `cookie` and `proxy-authorization` only while
+they stay on the original origin, and are limited to 5 for media downloads
+(20 otherwise). Header helpers are exported from `lib/Utils/headers.js` as
+`toHeaderRecord` and `headersForRedirect`.
+
+## Streaming sidecar
+
+For audio and video, `encryptedStream` also returns `streamingSidecar`: the
+per-64 KiB HMAC slices receivers check to play media while it downloads. It is
+added to the message by `prepareWAMessageMedia`; a caller-supplied
+`streamingSidecar` is dropped, since it would not match the new encryption.
+
+```js
+const { streamingSidecar, mediaKey } = await encryptedStream(buffer, 'audio')
+// streamingSidecar is undefined for images, stickers and documents
+```
+
+`encryptedStream(media, type, { mediaKey })` reuses a given key instead of
+generating one (used for a sticker-pack thumbnail that shares its pack's key),
+and the original temp file is written with mode `0600`.
 
 ## Media retries
 
@@ -123,8 +160,20 @@ decoding audio: Ogg/Opus, WAV, AMR-NB/AMR-WB, MP4/M4A, FLAC, ADTS/AAC and MP3
 `undefined` rather than throwing. It returns seconds, or `undefined` for an
 unknown format.
 
+`getAudioMimetype(filePath)` returns the type WhatsApp accepts for the file
+(`audio/ogg; codecs=opus`, `audio/wav`, `audio/amr`, `audio/mp4`, `audio/aac`,
+`audio/mpeg`) or `undefined`:
+
+```js
+import { getAudioMimetype } from 'llamabaileys'
+
+await getAudioMimetype('note.wav') // 'audio/wav'
+await getAudioMimetype('song.m4a') // 'audio/mp4'
+```
+
 Sending audio computes `seconds` from the container headers and, for voice
-notes (`ptt: true`), the waveform with ffmpeg unless you provide them.
+notes (`ptt: true`), the waveform with ffmpeg unless you provide them. Audio
+without a `mimetype` and without `ptt` gets the type read from the file.
 
 ## Video metadata
 
