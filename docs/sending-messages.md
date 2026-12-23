@@ -31,6 +31,7 @@ is what `sendMessage` uses internally; its options are `messageId`,
 | `delayMs` | Delay between album children / mention notices (default 1500) |
 | `mediaUploadTimeoutMs` | Upload timeout for media |
 | `association` / `albumParentKey` | Link the message to a parent (see [Modifying messages](modifying-messages.md)) |
+| `scheduledTimestamp` | Schedule the message for later (Date or unix seconds) |
 | `backgroundColor`, `font` | Text bubble style |
 | `broadcast` | Treat the send as a broadcast (used by association validation) |
 
@@ -176,6 +177,45 @@ Limits enforced by `prepareStickerPackMessage`: 1 to 60 stickers, each at most
 1 MB after conversion to WebP, a cover is required, and an image library
 (`sharp` or `@napi-rs/image`) must be installed. Stickers are converted to
 512x512 WebP and zipped.
+
+The Baileys 7.3 `stickerPack` option builds the same message from
+`StickerPackOptions` with the upstream encoder (`lib/Utils/sticker-pack.js`),
+which also renders a preview and keeps the pack under WhatsApp's ZIP limits:
+
+```js
+await sock.sendMessage(jid, {
+  stickerPack: {
+    name: 'Cats',
+    publisher: 'me',
+    cover: { url: './cover.png' },
+    description: 'cat stickers',
+    stickers: [{ data: { url: './cat.webp' }, emojis: ['😺'] }]
+  }
+})
+```
+
+`stickerPack` requires `name`, `publisher` and a cover; `packId` may only use
+letters, digits, `.`, `_` and `-`. The low-level pieces are exported too:
+`buildStoredZip(entries)`, `MAX_STICKERS_PER_PACK`, `MAX_STICKER_PACK_EMOJIS`
+and `MAX_STICKER_PACK_ENTRY_BYTES`.
+
+## Scheduling a message
+
+```js
+const sent = await sock.sendMessage(jid, { text: 'later' }, {
+  scheduledTimestamp: Math.floor(Date.now() / 1000) + 3600 // or a Date
+})
+await sock.unscheduleMessage(jid, sent.key)
+```
+
+Only text, one image or one video (not view once) can be scheduled, for a time
+in the future, in individual chats and groups. Edits, deletes, associations and
+statuses cannot be scheduled. The message is wrapped in a
+`conditionalRevealMessage` and accepted only after the server acks it;
+`getUnschedulableReason(message)` and `SCHEDULED_MESSAGE_RETENTION_SECONDS` are
+exported from `lib/Utils/scheduled-messages.js`. The server's reveal and post
+notifications are handled by the socket, which emits the revealed message as
+`messages.upsert` and updates it as `messages.update`.
 
 ## Wrappers and modifiers
 

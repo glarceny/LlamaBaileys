@@ -34,3 +34,6 @@ export * from "./group-history.js";
 export * from "./message-association.js";
 export * from "./chat-assignment.js";
 export * from "./proto-wire.js";
+export * from "./username.js";
+export * from "./scheduled-messages.js";
+export * from "./sticker-pack.js";

@@ -72,6 +72,36 @@ returns the URL or undefined. It only attaches a trusted-contact token for
 user JIDs that are not yourself. If you pass no `jid` to
 `updateProfilePicture`/`removeProfilePicture`, they throw.
 
+## Usernames
+
+Your account can have a username (shown as `@name`) and an optional username key
+(PIN) that people must know to find you by it.
+
+```js
+import { isUsernameKey, validateUsername } from 'llamabaileys'
+
+validateUsername('my.handle')  // undefined, valid
+validateUsername('bad..name')  // 'INVALID_PERIODS'
+isUsernameKey('1234')          // true, 4 digits or 6 uppercase letters/digits
+
+const me = await sock.getUsername()             // { username, state, key }
+await sock.checkUsernameAvailability('my.handle') // { available, suggestions }
+await sock.setUsername('my.handle')
+await sock.setUsernameKey('1234')
+await sock.fetchUsernames('123@s.whatsapp.net') // [{ id, username }]
+const found = await sock.resolveUsername('my.handle', { key: '1234' })
+// { lid, username } | { keyRequired: true } | null
+await sock.removeUsernameKey()
+await sock.removeUsername()
+```
+
+Usernames learned from messages, receipts, group metadata and the blocklist are
+emitted as `contacts.update` (and `contacts.upsert` when resolved). The helper
+`getGroupMetadataUsernames(metadata)` returns the username updates a group
+metadata object carries, if you want to feed them to `sock.learnUsernames()`
+yourself. Errors from WhatsApp carry a `UsernameErrorCode` value on
+`error.output.statusCode` (for example `NOT_AVAILABLE` = 40601).
+
 ## Contacts
 
 ```js
