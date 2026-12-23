@@ -1,3 +1,6 @@
+export const MAX_APP_STATE_SYNC_KEY_VERSIONS: 4;
+export function getAppStateSyncKeyVersionIds(keyId: any): any[];
+export function storeAppStateSyncKey(keyStore: any, keyId: any, keyData: any): Promise<boolean>;
 export function makeLtHashGenerator({ indexValueMap, hash }: {
     indexValueMap: any;
     hash: any;

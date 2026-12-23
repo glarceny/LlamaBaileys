@@ -62,6 +62,13 @@ const { deleted } = await sock.productDelete([product.id])
   through a silent nonce request and the `wa_ad_account_nonce` business
   notification, and refreshed once if the server rejects it.
 
+## Catalog image uploads
+
+`uploadingNecessaryImages` streams each catalog image through a SHA-256 hasher
+into a temp file with `stream/promises` `pipeline` instead of writing blocks
+by hand. The temp file is always removed in a `finally` (an `ENOENT` is
+ignored), so a failed upload no longer leaves the file behind.
+
 ## Business profile
 
 ```js

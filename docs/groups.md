@@ -141,6 +141,16 @@ addressed to you and that it is at most 14 days old, then emits its messages
 through `messaging-history.set`. Set `autoImportGroupHistory: true` in the
 socket config to import bundles automatically.
 
+### Poll add-option addons
+
+`buildPollAddOptionMessage(key, optionName, messageSecret, originalSender, addonSender)`
+builds the encrypted `pollAddOptionMessage` addon for an existing poll, and
+`getPollAddOptionMetaNode(message)` returns the `<meta>` node
+(`message_association_type: poll_add_option`, `polltype: add_option`) an
+add-option stanza carries. Both are exported from the group-history utilities;
+the meta node is derived from the stored message, so a resend is marked the
+same way as the first send.
+
 ## Communities
 
 Communities are groups with sub-groups. The socket exposes:

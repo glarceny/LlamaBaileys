@@ -9,6 +9,8 @@ export const GROUP_HISTORY_MAX_INFLATED_BYTES: number;
 export const GROUP_HISTORY_PIN_LIMIT: number;
 export const encodePollAddOptionMessage: (message: any) => Buffer;
 export const decodePollAddOptionMessage: (bytes: any) => any;
+export const buildPollAddOptionMessage: (key: any, optionName: any, messageSecret: any, originalSender: any, addonSender: any) => any;
+export const getPollAddOptionMetaNode: (message: any) => any | undefined;
 export const encodeGroupHistory: (history: any) => Uint8Array;
 export const decodeGroupHistory: (bytes: any) => any;
 export const compressGroupHistory: (bytes: any) => Buffer;

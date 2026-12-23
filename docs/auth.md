@@ -9,11 +9,24 @@ Signal key store. Every store returns `{ state: { creds, keys }, saveCreds }`.
 |---|---|---|
 | Multi-file | `useMultiFileAuthState(folder)` | One JSON file per key. Atomic writes, per-file mutex, 32 writes in parallel. Folder `0700`, files `0600`. |
 | Single file | `useSingleFileAuthState(fileName)` | One JSON object, debounced (3 s) atomic flush. Returns `flush` too. |
-| SQLite | `useSqliteAuthState(dbPath, ownedDatabase?)` | WAL, prepared statements, one transaction per write. Returns `close`. |
+| SQLite | `useSqliteAuthState(dbPath, ownedDatabase?, options?)` | WAL, prepared statements, one `BEGIN IMMEDIATE` transaction per write. Returns `close`. |
 
-`useSqliteAuthState` picks `bun:sqlite`, then `node:sqlite`, then
-`better-sqlite3`; without any of them it throws telling you to use Bun, Node >=
-22.13 or install `better-sqlite3`.
+`useSqliteAuthState` picks `bun:sqlite` on Bun, otherwise `better-sqlite3` if
+it can be loaded, then `node:sqlite`; without any of them it throws telling you
+to use Bun, Node >= 22.13 or install `better-sqlite3`. Pass
+`{ driver: 'better-sqlite3' | 'node:sqlite' | 'bun:sqlite' }` as the third
+argument to choose one, or hand in a pre-opened handle (better-sqlite3,
+`node:sqlite` or `bun:sqlite`) as the second argument; the driver is detected
+from the handle. The driver loaders are exported as `sqliteDriverLoaders`.
+
+### App-state sync key versions
+
+WhatsApp can share two different app-state sync keys under the same key id.
+`storeAppStateSyncKey` keeps the key received last under the plain id and up
+to three earlier keys under `${id}.1` ... `${id}.3`
+(`MAX_APP_STATE_SYNC_KEY_VERSIONS`), so records encrypted with an older key
+still decode. The app-state decoder picks, per record, the stored version
+whose value MAC matches.
 
 ## Wrapping the key store
 
@@ -164,6 +177,9 @@ store persistent.
 - Existing multi-file folders are read as-is; permissions are repaired on read.
 - The SQLite schema uses `CREATE TABLE IF NOT EXISTS`, so an existing database
   opened by an older version is upgraded in place.
+- `migrateAuthState` no longer reports a destination write error as a source
+  enumeration warning: an in-loop flush failure is rethrown, so a broken
+  destination aborts the migration instead of being hidden.
 - Single-file auth is debounced: call `flush()` (or `saveCreds()`) before
   shutting down.
 - Credentials are serialised with `BufferJSON`, so Buffers and Longs survive

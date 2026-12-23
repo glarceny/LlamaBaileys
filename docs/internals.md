@@ -47,7 +47,9 @@ code.
 important events are collected and flushed in consolidated form
 (`messaging-history.set`, chat/contact/message upserts, ...). The buffer also
 re-emits each consolidated event individually and exposes the raw
-`event` event.
+`event` event. Conditional chat updates are queued per chat across flushes,
+requestId resends are emitted immediately, and changes absorbed into a
+buffered message are kept for a recovered copy (see the Events guide).
 
 ## Message add-on pipeline
 
@@ -87,6 +89,11 @@ the key-store transaction.
   LTHash (the server counted it), so the collection hash stays verifiable.
 - Failed collections retry with a snapshot; missing keys park a collection
   until `APP_STATE_SYNC_KEY_SHARE` arrives.
+- A key id can hold several key versions (`${id}.1` ... `${id}.3`): the
+  decoder verifies patch/snapshot MACs and picks the record key against every
+  stored version, and a shared key never overwrites a different earlier one.
+- A `REMOVE` mutation is not applied as the action it retracts: contacts get a
+  cleared update and other types are ignored. Snapshot records are `SET`s.
 
 `resyncAppState` is exposed on the socket for manual resyncs:
 
@@ -138,7 +145,14 @@ sender key memory and resending the cached message.
 `Utils/proto-wire.js` contains minimal protobuf wire encoding/decoding
 (varint, length-delimited fields) for messages and fields that the bundled
 proto package does not ship yet - protobufjs drops unknown fields when
-decoding. Fixed-width fields are skipped.
+decoding. Fixed-width fields are skipped. Field tags are computed as
+`field * 8` (no 32-bit shift overflow), malformed tags (field 0 or above
+uint32) are rejected, and varints are capped at 10 bytes.
+
+`WABinary/encode.js` only writes a JID as `AD_JID` when decoding it gives the
+same string back; otherwise it writes a raw string. The token map has no
+prototype, so a string like `constructor` is never mistaken for a token, and
+32-bit integer reads in the decoder are unsigned.
 
 ## Signal layers
 

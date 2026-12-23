@@ -123,6 +123,25 @@ the same call id.
 |---|---|
 | `event` | `{ [eventName]: payload }` - the raw consolidated buffer event |
 
+## Buffered event handling
+
+While the socket buffers events (history sync, app-state resync), the event
+buffer consolidates them before flushing:
+
+- `messages.upsert` events that carry a `requestId` (a placeholder resend from
+  the phone) bypass the buffer and are emitted at once. Updates, reactions and
+  receipts that reached the buffered placeholder are folded into the recovered
+  message, and the superseded placeholder is dropped.
+- Chat updates whose `conditional` is not resolvable yet are queued per chat,
+  in arrival order, and survive a flush. They are replayed on top of the chat
+  when history sync finally delivers it; a newer update for the same chat
+  supersedes the queued values.
+- Message updates, reactions and receipts absorbed into a buffered message are
+  remembered, so a recovered copy of that message keeps them.
+- `groups.update` entries for one group are merged with the latest values; the
+  actor fields (`author`, `authorPn`, `authorUsername`) are cleared unless the
+  latest update sets them.
+
 ## Typical listener
 
 ```js
