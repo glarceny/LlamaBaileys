@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.16 - 2026-12-26
+
+- fix(messages-send): always infer and preserve stanza `edit` attribute (`"1"`, `"2"`, `"7"`, `"8"`) inside `relayMessage()` from the protobuf payload (`MESSAGE_EDIT`, `REVOKE`, `pinInChatMessage`, `UNDO_KEEP_FOR_ALL`, and `secretEncryptedMessage` edit types). Previously, retry resends (both single-device and group `sendToAll`) and `pHash` resends called `relayMessage()` without `additionalAttributes.edit`, causing WhatsApp Android clients to render edited streaming messages as separate *"You received an edited message"* placeholder bubbles. Ports the root fix from upstream Baileys (`07b3532`, `873dbb7`) and extends it to `sendToAll` / `pHash` resends.
+- fix(messages-send): include `decrypt-fail="hide"` for `POLL_EDIT` (4) and `POLL_ADD_OPTION` (5) as well.
+
 ## 0.6.15 - 2026-12-23
 
 One release for the Baileys 7.3.0 parity wave.
