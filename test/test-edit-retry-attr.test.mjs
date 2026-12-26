@@ -17,3 +17,10 @@ test('relayMessage always infers edit attribute from protobuf payload for retrie
 test('shouldHideDecryptFail covers MESSAGE_EDIT, EVENT_EDIT, POLL_EDIT, and POLL_ADD_OPTION', () => {
     assert.match(messagesSend, /secretEncType === 1 \|\| secretEncType === 2 \|\| secretEncType === 4 \|\| secretEncType === 5/);
 });
+
+test('messages-recv skips stale MESSAGE_EDIT retries and never fans out edits to whole group', () => {
+    const messagesRecv = readFileSync(new URL('../lib/Socket/messages-recv.js', import.meta.url), 'utf8');
+    assert.match(messagesRecv, /isStaleEditPayload/);
+    assert.match(messagesRecv, /sendToAll && !isEdit/);
+    assert.match(messagesRecv, /skipping pHash whole-group resend for MESSAGE_EDIT/);
+});
