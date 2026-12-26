@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.17 - 2026-12-26
+
+- fix(messages-recv): skip retry resends in `sendMessagesAgain()` for stale `MESSAGE_EDIT` / `secretEncryptedMessage` edit payloads (`>= 15` minutes old) so delayed retries outside WhatsApp's ~20-minute edit window never surface as *"You received an edited message"* placeholder bubbles.
+- fix(messages-recv): never fan out `MESSAGE_EDIT` retries to the entire group via `sendToAll`; always target only the requesting `participant`.
+- fix(messages-recv): skip whole-group re-broadcast for `MESSAGE_EDIT` / `secretEncryptedMessage` edit payloads in `recoverPHashMismatch()` while still invalidating `sender-key-memory`, stopping infinite `pHash` mismatch loops on edited messages.
+
 ## 0.6.16 - 2026-12-26
 
 - fix(messages-send): always infer and preserve stanza `edit` attribute (`"1"`, `"2"`, `"7"`, `"8"`) inside `relayMessage()` from the protobuf payload (`MESSAGE_EDIT`, `REVOKE`, `pinInChatMessage`, `UNDO_KEEP_FOR_ALL`, and `secretEncryptedMessage` edit types). Previously, retry resends (both single-device and group `sendToAll`) and `pHash` resends called `relayMessage()` without `additionalAttributes.edit`, causing WhatsApp Android clients to render edited streaming messages as separate *"You received an edited message"* placeholder bubbles. Ports the root fix from upstream Baileys (`07b3532`, `873dbb7`) and extends it to `sendToAll` / `pHash` resends.
