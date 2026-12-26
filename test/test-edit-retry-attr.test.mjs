@@ -20,7 +20,10 @@ test('shouldHideDecryptFail covers MESSAGE_EDIT, EVENT_EDIT, POLL_EDIT, and POLL
 
 test('messages-recv skips stale MESSAGE_EDIT retries and never fans out edits to whole group', () => {
     const messagesRecv = readFileSync(new URL('../lib/Socket/messages-recv.js', import.meta.url), 'utf8');
+    assert.match(messagesRecv, /isWrappedEditedMessage/);
+    assert.match(messagesRecv, /cur\.editedMessage/);
     assert.match(messagesRecv, /isStaleEditPayload/);
     assert.match(messagesRecv, /sendToAll && !isEdit/);
+    assert.match(messagesRecv, /hasEditedWrapper \|\| pm\?\.type === proto\.Message\.ProtocolMessage\.Type\.MESSAGE_EDIT/);
     assert.match(messagesRecv, /skipping pHash whole-group resend for MESSAGE_EDIT/);
 });

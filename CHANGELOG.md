@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.18 - 2026-12-26
+
+- fix(messages-recv): detect wrapped `editedMessage` payloads *before* `normalizeMessageContent()` unwraps them in both `sendMessagesAgain()` and `recoverPHashMismatch()`. Previously, when a parent message fell out of `messageRetryManager` and was loaded from `makeInMemoryStore` (which stores `{ editedMessage: { message } }` after `messages.update`), `normalizeMessageContent()` stripped the `editedMessage` wrapper so the retry/pHash guards treated it as a normal message and re-broadcasted it to the entire group, causing WhatsApp Android to render *"You received an edited message"* placeholder spam hours later.
+
 ## 0.6.17 - 2026-12-26
 
 - fix(messages-recv): skip retry resends in `sendMessagesAgain()` for stale `MESSAGE_EDIT` / `secretEncryptedMessage` edit payloads (`>= 15` minutes old) so delayed retries outside WhatsApp's ~20-minute edit window never surface as *"You received an edited message"* placeholder bubbles.
