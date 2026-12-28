@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 - 2026-12-28
+
+Baileys 7.3.1 parity wave (while keeping all `0.6.16`–`0.6.18` edit/retry/pHash fixes).
+
+- feat(messages): add `buildFormNativeFlow()`, `parseFormAnswers()`, and `FORM_NATIVE_FLOW` in `lib/Utils/form-message.js` for sending multi-step WhatsApp forms (`choice` and `text` steps) and reading answers from both WA Web and mobile apps.
+- fix(messages): count votes of image polls in `getAggregateVotesInPollMessage()` using `optionHash` (hex) when `pollContentType === IMAGE`.
+- fix(newsletter): update `newsletterCreate`, `newsletterMute`/`newsletterUnmute` (`MUTE_ADMIN_ACTIVITY`), `newsletterAdminCount`, `newsletterChangeOwner`, and `newsletterDemote` to use WhatsApp Web's current `QueryIds` and `XWAPaths` (keeping deprecated IDs exported for compatibility).
+- fix(newsletter): make `newsletterSubscribers()` read subscriber count from channel metadata and throw a 400 `HttpError` if missing or `NaN`.
+- fix(proto): encode 8 repeated numeric fields (`capabilities`, `mode`, `overrideMode`, `shards`, `enabledProducts`, `scanLengths`, `sortedLabelIds`, `modes`) unpacked (`[packed=false]`) to match WhatsApp Web's parser (fixes progressive JPEG `scanLengths` rejection).
+- perf(login): skip separate `verifyCurrentPreKeyExists()` lookup in `uploadPreKeysToServerIfRequired()` when the server count is already low.
+- fix(auth): harden `useSqliteAuthState()` against failed SQLite rollbacks so subsequent `get`/`set`/`list`/`listIds`/`saveCreds` calls fail loudly instead of silently writing inside a broken transaction.
+
 ## 0.6.18 - 2026-12-26
 
 - fix(messages-recv): detect wrapped `editedMessage` payloads *before* `normalizeMessageContent()` unwraps them in both `sendMessagesAgain()` and `recoverPHashMismatch()`. Previously, when a parent message fell out of `messageRetryManager` and was loaded from `makeInMemoryStore` (which stores `{ editedMessage: { message } }` after `messages.update`), `normalizeMessageContent()` stripped the `editedMessage` wrapper so the retry/pHash guards treated it as a normal message and re-broadcasted it to the entire group, causing WhatsApp Android to render *"You received an edited message"* placeholder spam hours later.
