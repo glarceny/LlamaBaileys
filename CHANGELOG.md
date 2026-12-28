@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 - 2026-12-28
+
+- fix(messages-recv): never fan out `sendToAll` retry resends to an entire group when a primary device (JID without `:N` suffix) sends a `retry_receipt`. Previously, a single offline member returning and requesting old streaming placeholders (`> *_Sabar.. Lagi mikir..._*`) caused `sendMessagesAgain()` to re-broadcast them to everyone in the group, surfacing stale placeholder bubbles as fresh messages and triggering `pHash` acks. Group retries now always target only the requesting `participant`.
+
 ## 0.7.0 - 2026-12-28
 
 Baileys 7.3.1 parity wave (while keeping all `0.6.16`–`0.6.18` edit/retry/pHash fixes).
