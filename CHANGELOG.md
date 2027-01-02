@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 - 2027-01-02
+
+Comprehensive Baileys `v7.4.0` hardening & performance wave (preserving all `0.6.16`–`0.8.0` fixes).
+
+- fix(retry): key `messageRetryManager` retry counters, failure markers, and scheduled phone requests by `id:sender` (`retryKey`) instead of `msgId` alone so two senders sharing a message ID never collide or cancel each other (ports upstream `f6a8881e`).
+- fix(devices): invalidate the paired PN/LID entry in `userDevicesCache` alongside the notified address during `handleDeviceNotification()` so device adds/removes/updates never leave stale caches on the other namespace (ports upstream `7118f99c`).
+- perf(sqlite): batch multi-ID `keys.get()` reads in `useSqliteAuthState()` using chunked `IN (...)` queries (up to 900 IDs per query) while keeping the single-ID fast path on the cached prepared statement (ports upstream `3c067619`).
+
 ## 0.8.0 - 2027-01-02
 
 Baileys `v7.4.0` stability, Signal/LID, reconnect, and security wave (while preserving all `0.6.16`–`0.7.1` edit/retry/pHash fixes and `0.7.0` `7.3.1` parity wave).

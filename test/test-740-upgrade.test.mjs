@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { DisconnectReason } from '../lib/Types/index.js';
 import { defaultReconnectPolicy } from '../lib/Utils/reconnect.js';
 import { LIDMappingStore } from '../lib/Signal/lid-mapping.js';
+import { useSqliteAuthState } from '../lib/Utils/use-sqlite-auth-state.js';
 
 test('defaultReconnectPolicy checks fatal/local before 515 and backs off repeated 515s', () => {
     assert.equal(defaultReconnectPolicy({ statusCode: DisconnectReason.restartRequired, initiatedBy: 'local', attempt: 1, isLoggedIn: true }), false);
@@ -42,4 +44,30 @@ test('LIDMappingStore only accepts saved mappings when both directions agree', a
     const rev = await store.getPNsForLIDs(['222@lid']);
     assert.equal(rev, null);
     store.close();
+});
+
+test('messages-recv keys retry counters and phone requests by retryKey and drops paired device cache', () => {
+    const src = readFileSync(new URL('../lib/Socket/messages-recv.js', import.meta.url), 'utf8');
+    assert.match(src, /messageRetryManager\.restoreRetryCount\(retryKey,/);
+    assert.match(src, /messageRetryManager\.tryIncrement\(retryKey\)/);
+    assert.match(src, /messageRetryManager\.markRetryFailed\(retryKey\)/);
+    assert.match(src, /messageRetryManager\.schedulePhoneRequest\(retryKey,/);
+    assert.match(src, /dropPairedDeviceCache/);
+});
+
+test('useSqliteAuthState batches multi-ID keys.get() reads accurately', async () => {
+    const auth = await useSqliteAuthState(':memory:', undefined, { driver: 'node:sqlite' });
+    try {
+        await auth.state.keys.set({
+            'lid-mapping': { a: '1', b: '2', c: '3', d: '4' }
+        });
+        const single = auth.state.keys.get('lid-mapping', ['b']);
+        assert.deepEqual(single, { b: '2' });
+        const batch = auth.state.keys.get('lid-mapping', ['a', 'c', 'missing', 'd']);
+        assert.deepEqual(batch, { a: '1', c: '3', d: '4' });
+        const empty = auth.state.keys.get('lid-mapping', []);
+        assert.deepEqual(empty, {});
+    } finally {
+        auth.close();
+    }
 });
