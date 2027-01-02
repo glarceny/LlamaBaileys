@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 - 2027-01-02
+
+Baileys `v7.4.0` stability, Signal/LID, reconnect, and security wave (while preserving all `0.6.16`–`0.7.1` edit/retry/pHash fixes and `0.7.0` `7.3.1` parity wave).
+
+- fix(signal): validate saved LID ↔ PN mappings bidirectionally in `LIDMappingStore.readValidatedRows()` so conflicting one-way rows are ignored and resolved cleanly via USync (ports upstream `e639c90a`).
+- fix(reconnect): check local close and fatal status codes before `restartRequired` (515), only reconnect immediately on the first 515 in a row (`attempt <= 1`), replace fixed jitter with proportional `±25%` jitter capped at `30s`, and keep immediate reconnect (`0–249ms`) after stable connections drop with `408`/`428` (ports upstream `c5e6af91`).
+- security(deps): upgrade `ws` to `^8.23.4` (ports upstream `5d49752d`).
+
 ## 0.7.1 - 2026-12-28
 
 - fix(messages-recv): never fan out `sendToAll` retry resends to an entire group when a primary device (JID without `:N` suffix) sends a `retry_receipt`. Previously, a single offline member returning and requesting old streaming placeholders (`> *_Sabar.. Lagi mikir..._*`) caused `sendMessagesAgain()` to re-broadcast them to everyone in the group, surfacing stale placeholder bubbles as fresh messages and triggering `pHash` acks. Group retries now always target only the requesting `participant`.

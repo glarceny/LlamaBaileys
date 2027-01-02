@@ -1,6 +1,6 @@
 {
    "name": "llamabaileys",
-   "version": "0.7.1",
+   "version": "0.8.0",
    "description": "LlamaBaileys: a lightweight, dependency-minimal Baileys v7 fork with newsletter media upload fixes, interactive messages, albums, extended message type support, and the Baileys 7.2 message add-on pipeline.",
    "main": "lib/index.js",
    "types": "lib/index.d.ts",
@@ -55,7 +55,7 @@
       "jimp": "^1.6.0",
       "qr": ">=0.5.0",
       "sharp": ">=0.33.0",
-      "ws": "^8.13.0"
+      "ws": "^8.23.4"
    },
    "peerDependenciesMeta": {
       "@napi-rs/image": {
