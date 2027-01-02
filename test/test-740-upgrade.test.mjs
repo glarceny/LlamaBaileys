@@ -53,6 +53,8 @@ test('messages-recv keys retry counters and phone requests by retryKey and drops
     assert.match(src, /messageRetryManager\.markRetryFailed\(retryKey\)/);
     assert.match(src, /messageRetryManager\.schedulePhoneRequest\(retryKey,/);
     assert.match(src, /dropPairedDeviceCache/);
+    assert.match(src, /failed to persist retry count, still sending retry receipt/);
+    assert.match(src, /Check and increment atomically under the same per-\(id, participant\) lock/);
 });
 
 test('useSqliteAuthState batches multi-ID keys.get() reads accurately', async () => {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 - 2027-01-02
+
+- fix(retry): make `acceptRetryIds()` check and increment `msgRetryCache` atomically under the same per-`(id, participant)` lock so concurrent retry receipts can never exceed `maxMsgRetryCount` (ports upstream `a30a91b4`).
+- fix(retry): keep sending `retry_receipt` in `sendRetryRequest()` even if reading/writing `msgRetryCache` throws (ports upstream `5ae646bb`).
+
 ## 0.9.0 - 2027-01-02
 
 Comprehensive Baileys `v7.4.0` hardening & performance wave (preserving all `0.6.16`–`0.8.0` fixes).
